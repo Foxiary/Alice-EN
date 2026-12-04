@@ -1,0 +1,10 @@
+# game data and build output: never published
+source/
+dist/
+logs/
+# translation workbook and its backups (hold the game's Japanese text and MT output)
+*.xlsx
+# keys, caches, OS files
+.env
+__pycache__/
+.DS_Store

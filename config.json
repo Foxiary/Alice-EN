@@ -1,0 +1,85 @@
+{
+  "game": "白と黒のアリス (Switch)",
+  "workbook": "Alice_EN.xlsx",
+  "names_table": "xung_ho.csv",
+  "out_dir": "dist",
+  "groups": [
+    {
+      "sheet": "alice 1",
+      "targets": [
+        {
+          "folder": "MG",
+          "source": "source/script1"
+        },
+        {
+          "folder": "raw",
+          "source": "source/script"
+        }
+      ]
+    },
+    {
+      "sheet": "alice 2",
+      "targets": [
+        {
+          "folder": "FD",
+          "source": "source/script2"
+        }
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "engine": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "interval": 2.5,
+      "batch": 15
+    },
+    {
+      "engine": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "interval": 4,
+      "batch": 40
+    },
+    {
+      "engine": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "interval": 4,
+      "batch": 40
+    },
+    {
+      "engine": "groq",
+      "model": "openai/gpt-oss-20b",
+      "interval": 2.5,
+      "batch": 15
+    }
+  ],
+  "save_every": 5,
+  "debug_skip": true,
+  "inner_quote_mode": "curly",
+  "mode": "rotate",
+  "rules": {
+    "strip_edge_quotes": true,
+    "term_single_to_double": true,
+    "jp_brackets": true,
+    "dash_single": true,
+    "ellipsis_three_dots": true,
+    "honorific_attach": true,
+    "name_tag_space": true,
+    "add_final_period": true
+  },
+  "pronoun_fix": true,
+  "shrink": {
+    "enabled": false,
+    "note": "chưa biết khung thoại của engine: cần kiểm tra trong game trước khi bật"
+  },
+  "skip_files": [
+    "ev16*.qui",
+    "evtest*.qui"
+  ],
+  "rows_per_sheet": 2000,
+  "wrap_width": 42,
+  "max_lines": 3,
+  "speaker_names": "names.csv",
+  "char_map": {},
+  "quote_speech": false
+}
