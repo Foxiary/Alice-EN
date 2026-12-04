@@ -11,19 +11,29 @@ khoảng hở; engine này khác nên làm bằng bảng nhỏ chứ không sử
   1. font.fnt / font_b.fnt: ô số 0 của plane 0 (mã NUL, không bao giờ vẽ) giữ bảng độ rộng:
        byte   0..255  bước cho mã 0x00xx (ASCII)
        byte 256..511  bước cho mã 0x20xx (nháy cong ‘ ’ “ ” và gạch ngang ―)
-     Mỗi chữ = mép phải của nét vẽ + --track. Dấu cách = --space. Ô nào ghi 0 thì giữ 32 như cũ.
+     Mỗi chữ = mép phải của nét vẽ + --track (mặc định -1: khoảng hở giữa hai chữ khoảng 1-3 điểm). Dấu cách = --space (10). Ô nào ghi 0 thì giữ 32 như cũ.
      Chữ i của font gốc có 3 điểm rác ở mép phải ô (x = 35): xoá đi.
-  2. exefs/main: hàm 0x51d6c nhảy sang một đoạn 15 lệnh đặt ở khoảng trống cuối .text
-     (0x9f1a0), đoạn đó đọc bảng trong font thay vì trả 18.
+  2. exefs/main: hàm bước chữ (nhận ra bằng 10 lệnh gốc, nằm ở 0x5108c trong MG, 0x51d6c trong FD)
+     nhảy sang một đoạn 15 lệnh đặt ở khoảng trống cuối .text, đoạn đó đọc bảng trong font thay vì
+     trả 18.
+
+NSP này có BA chương trình (multi-program), mỗi chương trình một exefs/main và một romfs riêng:
+     0100a460141b8000  AliceMPA   trình chọn game (màn hình hai game) - KHÔNG vá
+     0100a460141b8001  AliceNX    白と黒のアリス gốc = bản MG, sheet "alice 1"  -> mod đặt ở contents/0100a460141b8001
+     0100a460141b8002  AliceFDNX  Twilight line = bản FD, sheet "alice 2"       -> mod đặt ở contents/0100a460141b8002
+  Mod đặt sai thư mục chương trình (hoặc exe của chương trình này đè lên chương trình kia) thì game
+  chỉ hiện màn hình đen, không có dòng lỗi nào trong log.
   3. Tên mặc định của nữ chính (rodata: 愛日梨, ルナ) đổi theo names.csv (nếu có dòng).
 
 Dùng
-  python fontfix.py                  # đọc source/game, ghi dist/FONT/{romfs,exefs}
-  python fontfix.py --track 2 --space 12
+  python fontfix.py                  # đọc source/game, ghi dist/FONT/{romfs,exefs/MG,exefs/FD}
+  python fontfix.py --track 0 --space 11   # hở hơn một chút
   python fontfix.py --check          # đọc lại dist/FONT và kiểm tra
   python fontfix.py --preview        # thêm logs/font_preview.png (cần Pillow)
-Chép dist/FONT/romfs/* vào romfs của mod và dist/FONT/exefs/main vào exefs của mod.
-File gốc lấy từ NSP: source/game/romfs/font.fnt, font_b.fnt, source/game/exefs/main.
+Chép dist/FONT/romfs/* vào romfs của mod và dist/FONT/exefs/MG/main vào exefs của mod
+(contents/0100a460141b8001/exefs/main); FD tương tự với dist/FONT/exefs/FD/main và ...8002.
+File gốc lấy từ NSP: source/game/romfs/font.fnt, font_b.fnt (giống nhau ở cả hai chương trình),
+source/game/exefs/MG/main (chương trình ...8001) và source/game/exefs/FD/main (chương trình ...8002).
 """
 import argparse, csv, hashlib, os, struct, sys
 
@@ -35,17 +45,17 @@ OUT = os.path.join(HERE, 'dist', 'FONT')
 CELL, W, H, STRIDE = 648, 36, 36, 18
 PLANE_CELLS = 256
 INK = 2                       # điểm có độ đậm >= 2 (trên 15) tính là nét vẽ
-DEFAULT_TRACK, DEFAULT_SPACE = 1, 11
+DEFAULT_TRACK, DEFAULT_SPACE = -1, 10     # chữ sát hơn: track 1 / dấu cách 11 bị chê "hơi xa" khi thử trong game
 STRAY_GAP = 8                 # cụm nét cách nét chính >= 8 cột trống là rác
 QUOTES = (0x2018, 0x2019, 0x201C, 0x201D)
 BAR_ADV = 34                  # ― U+2015 dùng làm gạch ngang dài (font không có — U+2014)
 
-# ---- exefs/main (JP 1.0.0, 0100a460141b8000)
-SITE = 0x51D6C                # hàm trả khoảng bước: x0 = font, w1 = mã -> w0
+# ---- exefs/main (JP 1.0.0): MG = chương trình 0100a460141b8001, FD = 0100a460141b8002
+PROGRAMS = (('MG', '0100a460141b8001', 'AliceNX'), ('FD', '0100a460141b8002', 'AliceFDNX'))
+# hàm trả khoảng bước: x0 = font, w1 = mã -> w0. Tìm bằng 10 lệnh gốc này (MG 0x5108c, FD 0x51d6c)
 SITE_OLD = (0x12001C29, 0x53083C28, 0xB9080008, 0x7102013F, 0xB9080409,
             0x52800249, 0x7A403900, 0x52800408, 0x1A880120, 0xD65F03C0)
-CAVE = 0x9F1A0                # ngay sau .text, trong phần đệm tới 0xa0000 (rodata)
-TEXT_END = 0xA0000
+# đoạn mới đặt ngay sau .text (MG 0x9e4c0, FD 0x9f1a0), trong phần đệm tới đầu rodata
 CAVE_WORDS = (0x12001C29,     # and   w9, w1, #0xff        ; byte thấp
               0x53083C28,     # ubfx  w8, w1, #8, #8       ; plane
               0xB9080008,     # str   w8, [x0, #2048]      ; (như bản gốc)
@@ -255,21 +265,29 @@ def read_names(path):
     return out
 
 
+def find_site(text):
+    """Offset of the advance routine: the 10 original instructions, exactly once."""
+    pat = struct.pack('<10I', *SITE_OLD)
+    blob = bytes(text)
+    at = blob.find(pat)
+    if at < 0 or at % 4 or blob.find(pat, at + 4) >= 0:
+        raise SystemExit('main: không thấy đúng một hàm bước chữ gốc (đã vá rồi? dùng main gốc từ NSP)')
+    return at
+
+
 def patch_main(raw, names):
-    """-> (new NSO bytes, notes). Refuses a main that is not the JP 1.0.0 one."""
+    """-> (new NSO bytes, notes). Refuses a main whose advance routine is not the JP 1.0.0 one."""
     nso = Nso(raw)
     text, ro = nso.segs[0][1], nso.segs[1][1]
-    if len(text) != CAVE or nso.segs[1][0] != TEXT_END:
-        raise SystemExit('main: .text 0x%x, .rodata 0x%x - không phải bản JP 1.0.0 (cần 0x%x, 0x%x)'
-                         % (len(text), nso.segs[1][0], CAVE, TEXT_END))
-    have = struct.unpack_from('<10I', text, SITE)
+    site, cave, text_end = find_site(text), len(text), nso.segs[1][0]
+    if cave % 4 or text_end - cave < 4 * len(CAVE_WORDS):
+        raise SystemExit('main: .text 0x%x, .rodata 0x%x - không đủ chỗ trống cho đoạn %d lệnh'
+                         % (cave, text_end, len(CAVE_WORDS)))
     notes = []
-    if have != SITE_OLD:
-        raise SystemExit('main: hàm bước chữ tại 0x%x không phải bản JP (đã vá rồi? dùng main gốc từ NSP)' % SITE)
-    text.extend(bytes(TEXT_END - len(text)))                       # đệm trống tới đầu rodata
-    struct.pack_into('<%dI' % len(CAVE_WORDS), text, CAVE, *CAVE_WORDS)
-    struct.pack_into('<I', text, SITE, b_word(SITE, CAVE))
-    notes.append('hàm bước chữ 0x%x -> đoạn 0x%x (%d lệnh)' % (SITE, CAVE, len(CAVE_WORDS)))
+    text.extend(bytes(text_end - len(text)))                       # đệm trống tới đầu rodata
+    struct.pack_into('<%dI' % len(CAVE_WORDS), text, cave, *CAVE_WORDS)
+    struct.pack_into('<I', text, site, b_word(site, cave))
+    notes.append('hàm bước chữ 0x%x -> đoạn 0x%x (%d lệnh)' % (site, cave, len(CAVE_WORDS)))
     for jp, why in NAMES:
         new = names.get(jp)
         if not new:
@@ -284,6 +302,14 @@ def patch_main(raw, names):
         ro[at + 1:at + 1 + room] = nb + bytes(room - len(nb))
         notes.append('tên mặc định %s -> %s' % (jp, new))
     return nso.write(), notes
+
+
+def ro_module(ro):
+    """Name of the program from the .nss path stored in rodata (AliceNX, AliceFDNX, AliceMPA)."""
+    blob = bytes(ro)
+    end = blob.find(b'.nss')
+    start = blob.rfind(b'\\', 0, end) + 1
+    return blob[start:end].decode('ascii', 'replace') if end > 0 else ''
 
 
 # ================================================================ model of the patched routine
@@ -350,7 +376,6 @@ def read(path):
 def cmd_build(a):
     names = read_names(os.path.join(HERE, a.names))
     os.makedirs(os.path.join(a.out, 'romfs'), exist_ok=True)
-    os.makedirs(os.path.join(a.out, 'exefs'), exist_ok=True)
     src_first = None
     for name in ('font.fnt', 'font_b.fnt'):
         raw = read(os.path.join(SRC, 'romfs', name))
@@ -360,12 +385,21 @@ def cmd_build(a):
         say('%-11s bảng độ rộng (track %d, dấu cách %d), xoá điểm rác ở: %s' % (name, a.track, a.space, ' '.join(cleaned) or '-'))
         if src_first is None:
             src_first = (raw, new)
-    raw = read(os.path.join(SRC, 'exefs', 'main'))
-    new, notes = patch_main(raw, names)
-    with open(os.path.join(a.out, 'exefs', 'main'), 'wb') as f:
-        f.write(new)
-    for n in notes:
-        say('main        ' + n)
+    built = 0
+    for tag, tid, module in PROGRAMS:
+        src = os.path.join(SRC, 'exefs', tag, 'main')
+        if not os.path.isfile(src):
+            say('%s: không có %s, bỏ qua exe của %s (%s)' % (tag, src, module, tid))
+            continue
+        new, notes = patch_main(read(src), names)
+        os.makedirs(os.path.join(a.out, 'exefs', tag), exist_ok=True)
+        with open(os.path.join(a.out, 'exefs', tag, 'main'), 'wb') as f:
+            f.write(new)
+        built += 1
+        for n in notes:
+            say('main %-4s   %s' % (tag, n))
+    if not built:
+        raise SystemExit('Không có exe nào để vá: cần source/game/exefs/MG/main hoặc FD/main (xem đầu file)')
     say('Đã ghi', a.out)
     if a.preview:
         preview(src_first[0], src_first[1], os.path.join(HERE, 'logs', 'font_preview.png'))
@@ -397,21 +431,27 @@ def cmd_check(a):
         if small:
             say('LỖI %s: bước lạ ở %s' % (name, small))
             bad += 1
-    rawm = read(os.path.join(SRC, 'exefs', 'main'))
-    newm = read(os.path.join(a.out, 'exefs', 'main'))
-    n0, n1 = Nso(rawm), Nso(newm)
-    t0_, t1_ = n0.segs[0][1], n1.segs[0][1]
-    changed = [i for i in range(len(t0_)) if t0_[i] != t1_[i]]
-    ok_site = all(SITE <= i < SITE + 4 for i in changed)
-    cave = struct.unpack_from('<%dI' % len(CAVE_WORDS), t1_, CAVE)
-    say('main        .text khác gốc %d byte (chỉ tại 0x%x: %s), đoạn mới %s, .rodata khác %d byte' % (
-        len(changed), SITE, 'đúng' if ok_site else 'SAI',
-        'đúng' if cave == CAVE_WORDS else 'SAI', sum(1 for x, y in zip(n0.segs[1][1], n1.segs[1][1]) if x != y)))
-    if not ok_site or cave != CAVE_WORDS or struct.unpack_from('<I', t1_, SITE)[0] != b_word(SITE, CAVE):
-        bad += 1
-    if n0.segs[2][1] != n1.segs[2][1]:
-        say('LỖI main: .data đổi')
-        bad += 1
+    for tag, tid, module in PROGRAMS:
+        src, dst = os.path.join(SRC, 'exefs', tag, 'main'), os.path.join(a.out, 'exefs', tag, 'main')
+        if not os.path.isfile(src):
+            continue
+        n0, n1 = Nso(read(src)), Nso(read(dst))
+        t0_, t1_ = n0.segs[0][1], n1.segs[0][1]
+        site, cave = find_site(t0_), len(t0_)
+        changed = [i for i in range(len(t0_)) if t0_[i] != t1_[i]]
+        ok_site = all(site <= i < site + 4 for i in changed)
+        cave_ok = struct.unpack_from('<%dI' % len(CAVE_WORDS), t1_, cave) == CAVE_WORDS
+        say('main %-4s   .text khác gốc %d byte (chỉ tại 0x%x: %s), đoạn mới ở 0x%x %s, .rodata khác %d byte' % (
+            tag, len(changed), site, 'đúng' if ok_site else 'SAI', cave, 'đúng' if cave_ok else 'SAI',
+            sum(1 for x, y in zip(n0.segs[1][1], n1.segs[1][1]) if x != y)))
+        if not ok_site or not cave_ok or struct.unpack_from('<I', t1_, site)[0] != b_word(site, cave):
+            bad += 1
+        if n0.segs[2][1] != n1.segs[2][1]:
+            say('LỖI main %s: .data đổi' % tag)
+            bad += 1
+        if ro_module(n1.segs[1][1]) != module:
+            say('LỖI main %s: module trong rodata là %s, cần %s' % (tag, ro_module(n1.segs[1][1]), module))
+            bad += 1
     if tabs:
         t0, t20 = tabs[0]
         say('Ví dụ bước: I=%d W=%d m=%d i=%d .=%d dấu cách=%d “=%d' % (

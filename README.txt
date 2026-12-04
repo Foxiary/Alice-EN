@@ -2,6 +2,15 @@ BỘ DỊCH TIẾNG ANH - 白と黒のアリス (Switch, Eden)
 MG = script_1 (bản chính), raw = script (cùng game, bản cũ hơn), FD = script_70cdfe (Twilight line)
 Cảnh thử nghiệm (ev16xx, evtest) bị bỏ qua: không dịch, copy nguyên khi build (config skip_files).
 
+NSP CÓ BA CHƯƠNG TRÌNH - mod phải đặt đúng thư mục của chương trình (rất dễ nhầm, sai là màn hình đen, log không báo lỗi)
+  0100a460141b8000  AliceMPA   trình chọn game (hai ô: 白と黒のアリス / Twilight line). Không vá, để trống.
+  0100a460141b8001  AliceNX    白と黒のアリス gốc. Script y hệt source\script1 (MG)  -> sheet "alice 1", dist\MG
+  0100a460141b8002  AliceFDNX  Twilight line. Script y hệt source\script2 (FD)      -> sheet "alice 2", dist\FD
+  Mod Ryujinx/Astris: <sdcard>\atmosphere\contents\0100a460141b8001\{exefs\main, romfs\font.fnt, font_b.fnt, romfs\script\*.qui}
+  (ví dụ ~/Documents/Ryujinx/sdcard/atmosphere/contents/...). Vào game bằng ô bên trái ở màn hình chọn.
+  Mỗi chương trình có exefs\main riêng (hàm bước chữ nằm ở địa chỉ khác nhau): không dùng exe của chương trình này cho chương trình kia.
+  nsp.py romfs/exefs (engines\rrlib\tools) mặc định lấy chương trình LỚN NHẤT = Twilight line (...8002), không phải game gốc.
+
 CÀI ĐẶT (một lần)
   1. Python 3.10+ (tick "Add python.exe to PATH"), rồi:  pip install openpyxl
   2. Đặt 3 thư mục script vào source\: script1 (MG), script (raw), script2 (FD)
@@ -27,17 +36,19 @@ SHEET Xung_ho (bảng tên đầy đủ - sửa ở đây là đổi trong toàn
 KHOẢNG CÁCH CHỮ (FONT.bat) - cách căn chữ giống mod CollarxMalice
   Game vẽ mọi chữ Latin bằng ô 36 px nhưng bước đi cố định 18 px, nên chữ rộng (W, m) dính nhau còn chữ hẹp (i, l) cách xa.
   fontfix.py làm hai việc, không cần sửa văn bản:
-    - ghi bảng độ rộng từng ký tự (bước = mép phải nét chữ + 1 điểm, dấu cách 11) vào ô trống của font.fnt / font_b.fnt;
-    - vá 1 hàm trong exefs\main (0x51d6c) để đọc bảng đó thay cho "18 nếu là ASCII, 32 nếu không". Ký tự Nhật vẫn 32.
+    - ghi bảng độ rộng từng ký tự (bước = mép phải nét chữ - 1 điểm, dấu cách 10) vào ô trống của font.fnt / font_b.fnt;
+    - vá 1 hàm trong exefs\main (MG: 0x5108c, FD: 0x51d6c, tự tìm bằng 10 lệnh gốc) để đọc bảng đó thay cho "18 nếu là ASCII, 32 nếu không". Ký tự Nhật vẫn 32.
   Làm một lần (hoặc khi đổi --track / --space):
-    1. Lấy từ NSP gốc vào source\game\: romfs\font.fnt, romfs\font_b.fnt, exefs\main (bản JP 1.0.0, chưa vá).
-       Cách 1: trong Eden bấm phải vào game > Dump ExeFS (lấy main) và Dump RomFS (lấy hai file font).
-       Cách 2: engines\rrlib\tools\nsp.py của Otome Translator:
-         python nsp.py romfs <file.nsp> source\game font.fnt font_b.fnt   (rồi đổi tên thư mục cho đúng romfs\...)
-         python nsp.py exefs <file.nsp> source\game\exefs
-    2. FONT.bat -> sinh dist\FONT\romfs\font.fnt, font_b.fnt và dist\FONT\exefs\main; logs\font_preview.png so chữ gốc (trên) với chữ đã vá (dưới).
-    3. Chép dist\FONT\romfs\* vào romfs\ của mod và dist\FONT\exefs\main vào exefs\ của mod (Eden: Mods > Open Mod Data Location).
-  Chỉnh: python fontfix.py --track 2 (hở nhiều hơn), --space 12 (dấu cách rộng hơn). python fontfix.py --check đọc lại dist\FONT.
+    1. Lấy từ NSP gốc vào source\game\ (bản JP 1.0.0, chưa vá):
+         romfs\font.fnt, romfs\font_b.fnt   (hai chương trình dùng chung, giống hệt nhau)
+         exefs\MG\main                      (chương trình ...8001, AliceNX)
+         exefs\FD\main                      (chương trình ...8002, AliceFDNX; không bắt buộc)
+       Cách 1: trong Eden bấm phải vào game > Dump ExeFS / Dump RomFS, chọn đúng chương trình.
+       Cách 2: engines\rrlib\tools\nsp.py của Otome Translator chỉ lấy được ...8002; muốn ...8001 phải chọn NCA program có
+               titleid ...8001 (xem program_nca trong nsp.py: nó chọn NCA lớn nhất).
+    2. FONT.bat -> sinh dist\FONT\romfs\font.fnt, font_b.fnt và dist\FONT\exefs\MG\main (+ FD\main); logs\font_preview.png so chữ gốc (trên) với chữ đã vá (dưới).
+    3. Chép dist\FONT\romfs\* và dist\MG (thành romfs\script) vào mod ...8001, dist\FONT\exefs\MG\main vào mod ...8001\exefs\main.
+  Chỉnh: python fontfix.py --track 0 (hở nhiều hơn; mặc định -1), --space 12 (dấu cách rộng hơn; mặc định 10). python fontfix.py --check đọc lại dist\FONT.
   Font game không có vài ký tự: build.py tự đổi — thành ― (U+2015), é è à ï thành e e a i, U+2011 thành -, U+3000 thành dấu cách, ﹗ thành !
   (xem logs\char_report.txt). Ký tự nào chưa có cách thay sẽ được báo "CẢNH BÁO" khi build; thêm cách thay vào "char_map" trong config.json.
 
@@ -59,9 +70,9 @@ LƯU Ý
   - Dòng speaker (chèn trước mỗi dòng thoại) chỉ để xem người nói, không được dịch, không chèn vào game.
   - Dòng "Gỡ lỗi" (message-kw, mes) không dịch tự động (debug_skip).
   - Dấu " bên trong câu tiếng Anh được đổi thành “ ” khi build để tránh hỏng file.
-  - Lời thoại JP bắt đầu bằng 「 và kết thúc bằng 」 được bọc "…" trong bản dịch (engine vẽ thành “ ”), kể cả lời nữ chính viết bằng
-    (name-w)/(name-b). Dấu " bên trong câu (thuật ngữ như "Alice") thành ‘Alice’ cho khỏi lồng “ “ ” ”; đặt "nested_quotes": "straight"
-    trong config.json nếu muốn dấu ' thẳng. Suy nghĩ （ ） và dẫn truyện giữ nguyên. Tắt hết: "quote_speech": false.
+  - Lời thoại JP 「…」: mặc định KHÔNG bọc " ngoài ("quote_speech": false trong config.json), build còn gỡ dấu " bao ngoài / dấu lẻ ở đầu
+    cuối câu. Thuật ngữ trong câu ("Alice") giữ “Alice” kiểu kép. Bật "quote_speech": true thì lời thoại được bọc “ ” và thuật ngữ bên
+    trong thành ‘Alice’ cho khỏi lồng. Suy nghĩ （ ） và dẫn truyện giữ nguyên.
     Câu có nhiều đoạn thoại ("A," he said. "B.") được giữ nguyên.
   - Chưa làm: thu nhỏ chữ khi tràn khung (chưa biết khung thoại của engine), chữ ghép bằng str-append, màn hình nhập tên.
     Chữ đã chạy theo bước chữ mới nên dòng ngắn hơn trước; wrap_width 42 chưa chỉnh lại theo độ rộng mới (chưa đo trong game).
