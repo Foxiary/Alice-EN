@@ -3,7 +3,7 @@ Mỗi thư mục dist là bản copy đầy đủ của thư mục script gốc,
 Dùng:  python build.py              build cả hai sheet
        python build.py --sheet "alice 2" build một sheet
 Ô trống -> giữ chữ gốc JP. Ô có thẻ [name-w]/[name-b] sai số lượng so với gốc -> giữ JP và ghi log."""
-import argparse, collections, json, os, re, shutil, sys, unicodedata
+import csv, argparse, collections, json, os, re, shutil, sys, unicodedata
 import openpyxl
 import fontfix
 import qui
@@ -80,6 +80,19 @@ def load_translations(path, group):
                 flags[(kind, spk or '', jp)] = str(row[5])
     wb.close()
     return out, flags
+
+
+def load_extra(path):
+    """extra_translations.csv (kind,speaker,jp,en,note) -> {(kind, speaker, jp): en}. Dòng game ghép bằng (str-append ...)
+    mà sheet chưa có; bản dịch trong sheet (nếu có) được ưu tiên hơn file này."""
+    out = {}
+    if not os.path.isfile(path):
+        return out
+    with open(path, encoding='utf-8-sig', newline='') as f:
+        for row in csv.reader(f):
+            if len(row) >= 4 and row[0].strip() and row[0] != 'kind' and not row[0].startswith('#') and row[3].strip():
+                out[(row[0].strip(), row[1].strip(), row[2])] = row[3].strip()
+    return out
 
 
 def tags_ok(jp, tr):
@@ -183,7 +196,11 @@ def main():
         if a.sheet and g['sheet'] != a.sheet:
             continue
         tr, flags = load_translations(xlsx, g['sheet'])
-        print('%s: %d dòng đã dịch' % (g['sheet'], len(tr)), flush=True)
+        extra = load_extra(os.path.join(HERE, cfg.get('extra_translations', 'extra_translations.csv')))
+        used = [k for k in extra if k not in tr]
+        for k in used:
+            tr[k] = extra[k]
+        print('%s: %d dòng đã dịch (+%d từ extra_translations.csv)' % (g['sheet'], len(tr) - len(used), len(used)), flush=True)
         for t in g['targets']:
             src = os.path.join(HERE, t['source'])
             if not os.path.isdir(src):

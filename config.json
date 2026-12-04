@@ -81,5 +81,6 @@
   "max_lines": 3,
   "speaker_names": "names.csv",
   "char_map": {},
-  "quote_speech": false
+  "quote_speech": false,
+  "extra_translations": "extra_translations.csv"
 }

@@ -74,6 +74,9 @@ LƯU Ý
     cuối câu. Thuật ngữ trong câu ("Alice") giữ “Alice” kiểu kép. Bật "quote_speech": true thì lời thoại được bọc “ ” và thuật ngữ bên
     trong thành ‘Alice’ cho khỏi lồng. Suy nghĩ （ ） và dẫn truyện giữ nguyên.
     Câu có nhiều đoạn thoại ("A," he said. "B.") được giữ nguyên.
-  - Chưa làm: thu nhỏ chữ khi tràn khung (chưa biết khung thoại của engine), chữ ghép bằng str-append, màn hình nhập tên.
+  - Dòng game ghép bằng (str-append "chữ" (name-w) "chữ") (như （私の名前は、Luna） ở ev0101) giờ được trích như dòng thoại có thẻ
+    [name-w]/[name-b]. Hai dòng của ev0101 đã được thêm vào sheet alice 1 01 (ID ...029a/029b). extra_translations.csv
+    (kind,speaker,jp,en,note) dùng cho dòng nào chưa có trong sheet; ô trong sheet được ưu tiên. str-append có thành phần khác (số, biến) vẫn chưa hỗ trợ.
+  - Chưa làm: thu nhỏ chữ khi tràn khung (chưa biết khung thoại của engine), màn hình nhập tên.
     Chữ đã chạy theo bước chữ mới nên dòng ngắn hơn trước; wrap_width 42 chưa chỉnh lại theo độ rộng mới (chưa đo trong game).
   - Khoá API không được dán vào chat hay gửi cho ai.

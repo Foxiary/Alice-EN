@@ -97,6 +97,16 @@ def _is_jp(s):
     return bool(JP_RE.search(s))
 
 
+def _is_pure_append(k):
+    """(str-append ...) chỉ gồm chuỗi và (name-w)/(name-b), có ít nhất một chuỗi."""
+    if not (k.kind == 'list' and k.kids and k.kids[0].kind == 'atom' and k.kids[0].val == 'str-append' and len(k.kids) > 1):
+        return False
+    inner = k.kids[1:]
+    return (any(x.kind == 'str' for x in inner) and
+            all(x.kind == 'str' or (x.kind == 'list' and len(x.kids) == 1 and x.kids[0].kind == 'atom'
+                                    and x.kids[0].val in NAME_TAG) for x in inner))
+
+
 def _msg_text(kids):
     """Ghép các phần chữ của (message ...): chuỗi và (name-w)/(name-b). -> (text, first_start, last_end, unsupported)"""
     parts, unsupported = [], []
@@ -105,6 +115,9 @@ def _msg_text(kids):
             parts.append((k.val, k.start, k.end))
         elif k.kind == 'list' and k.kids and k.kids[0].kind == 'atom' and k.kids[0].val in NAME_TAG and len(k.kids) == 1:
             parts.append((NAME_TAG[k.kids[0].val], k.start, k.end))
+        elif _is_pure_append(k):
+            # (str-append "（私の名前は、" (name-w) "）"): chữ + tên ghép sẵn; cả cụm được thay bằng chuỗi/đoạn code đã dịch
+            parts.append((''.join(NAME_TAG[x.kids[0].val] if x.kind == 'list' else x.val for x in k.kids[1:]), k.start, k.end))
         elif k.kind == 'list':
             unsupported.append(k)
     if not parts:
