@@ -22,6 +22,10 @@ Ba lệnh sửa trong code (tìm bằng chuỗi lệnh gốc, cùng dạng ở M
   KEY   bấm A trên phím: thay vì mở ô ứng viên, nhảy thẳng vào đoạn "chọn ứng viên" với ứng viên số 0
         (chuỗi ứng viên của phím = chính chữ đó): chữ vào tên, lưới dựng lại, con trỏ ở nguyên phím.
         Đủ 5 chữ thì con trỏ tự sang OK (như bản gốc). B vẫn xoá chữ cuối.
+  WIDE  ô tên có 5 gạch cách 32 điểm (mỗi gạch một chữ, như kana), còn chữ Latin bước theo bề rộng riêng nên
+        lệch khỏi gạch. 5 lệnh vẽ ô tên (mở màn, gõ chữ, B, Delete, Reset) chuyển qua một đoạn code mới ở cuối
+        .text: chép tên sang bộ đệm trên stack, đổi ASCII ! .. ~ thành chữ toàn khổ Ｌｕｎａ (font có sẵn, cùng nét,
+        canh giữa ô 32) rồi gọi hàm vẽ chữ của game. Tên lưu trong game vẫn là ASCII (thoại, save không đổi).
 Chuỗi mới ghi vào chỗ các chuỗi ứng viên kana cũ (chỉ bảng này trỏ tới, kiểm bằng RELA + ADRP/ADD/ADR).
 Nhãn chữ hẹp (i, l, j...) có 1 dấu cách đầu cho cân giữa ô (nhãn chỉ để vẽ, không vào tên).
 
@@ -391,6 +395,86 @@ def b_imm(pc, target):
     return 0x14000000 | (((target - pc) >> 2) & 0x3ffffff)
 
 
+WIDE = [0xd10243ff,                   # sub   sp, sp, #0x90
+        0xa9087bfd,                   # stp   x29, x30, [sp, #0x80]
+        0x910203fd,                   # add   x29, sp, #0x80
+        0x910003e9,                   # mov   x9, sp               (bộ đệm 128 byte trên stack)
+        0xaa0303ea,                   # mov   x10, x3              (tên ASCII)
+        0x9101f3eb,                   # add   x11, sp, #0x7c       (giới hạn: còn chỗ 3 byte + NUL)
+        0x3840154c,                   # 1: ldrb w12, [x10], #1
+        0x3400024c,                   #    cbz  w12, 3f
+        0xeb0b013f,                   #    cmp  x9, x11
+        0x54000202,                   #    b.hs 3f
+        0x5100858d,                   #    sub  w13, w12, #0x21
+        0x710175bf,                   #    cmp  w13, #0x5d
+        0x54000168,                   #    b.hi 2f              (không phải ! .. ~: chép nguyên)
+        0x52801dee,                   #    mov  w14, #0xef
+        0x3800152e,                   #    strb w14, [x9], #1
+        0x5100818d,                   #    sub  w13, w12, #0x20 (U+FF00 + v)
+        0x53067dae,                   #    lsr  w14, w13, #6
+        0x1102f1ce,                   #    add  w14, w14, #0xbc
+        0x3800152e,                   #    strb w14, [x9], #1
+        0x120015ae,                   #    and  w14, w13, #0x3f
+        0x321901ce,                   #    orr  w14, w14, #0x80
+        0x3800152e,                   #    strb w14, [x9], #1
+        0x17fffff0,                   #    b    1b
+        0x3800152c,                   # 2: strb w12, [x9], #1
+        0x17ffffee,                   #    b    1b
+        0x3900013f,                   # 3: strb wzr, [x9]
+        0x910003e3,                   #    mov  x3, sp
+        None,                         #    bl   <hàm vẽ chữ của game>
+        0xa9487bfd,                   #    ldp  x29, x30, [sp, #0x80]
+        0x910243ff,                   #    add  sp, sp, #0x90
+        0xd65f03c0]                   #    ret
+WIDE_BL = WIDE.index(None)
+MOV_X3_X20 = 0xaa1403e3
+NAME_INIT = [0x52880f08,              # mov  w8, #0x4078
+             0x72a00068,              # movk w8, #3, lsl #16     (bộ đệm tên +0x34078)
+             0x8b080323,              # add  x3, x25, x8
+             0xaa1403e0,              # mov  x0, x20             (ô tên)
+             0x2a1f03e1,              # mov  w1, wzr
+             0x2a1f03e2]              # mov  w2, wzr             ; bl <hàm vẽ chữ>
+
+
+def bl_word(pc, target):
+    return 0x94000000 | (((target - pc) >> 2) & 0x3ffffff)
+
+
+def branch_target(pc, w):
+    off = w & 0x3ffffff
+    if off & 0x2000000:
+        off -= 0x4000000
+    return pc + off * 4
+
+
+def name_draw_sites(ins, cand, key):
+    """-> (hàm vẽ chữ, [5 lệnh bl vẽ ô tên]). Hàm vẽ chữ = bl ngay sau đoạn chọn ứng viên (cand + 0xa8)."""
+    at = cand + 0xa8
+    if ins[at // 4] >> 26 != 0x25 or ins[at // 4 - 1] != MOV_X3_X20:
+        raise ValueError('vẽ ô tên: không thấy bl hàm vẽ chữ sau đoạn chọn ứng viên (0x%x)' % at)
+    fn = branch_target(at, ins[at // 4])
+    lo, hi = max(0, key - 0x400) // 4, min(len(ins), (key + 0x1800) // 4)
+    sites = []
+    for i in range(lo, hi):
+        w = ins[i]
+        if w >> 26 != 0x25 or branch_target(i * 4, w) != fn:
+            continue
+        if ins[i - 1] == MOV_X3_X20 or list(ins[i - len(NAME_INIT):i]) == NAME_INIT:
+            sites.append(i * 4)
+    if len(sites) != 5:
+        raise ValueError('vẽ ô tên: %d lệnh, cần 5 (mở màn, gõ, B, Delete, Reset)' % len(sites))
+    return fn, sites
+
+
+def wide_place(ins, n):
+    """Chỗ trống cuối .text cho n lệnh: sau lệnh khác 0 cuối cùng (đoạn của fontfix), cách 16 byte."""
+    last = max(i for i, w in enumerate(ins) if w)
+    a = ((last + 1) * 4 + 15) // 16 * 4 * 4 + 16
+    if a // 4 + n > len(ins) or any(ins[a // 4:a // 4 + n]):
+        raise ValueError('không còn chỗ trống cuối .text cho %d lệnh' % n)
+    return a
+
+
 def direct_plan(im):
     """Tìm 3 chỗ trong code gốc -> {địa chỉ: lệnh mới}."""
     text = im.text()
@@ -432,7 +516,14 @@ def direct_plan(im):
     new[10] = b_imm(a + 40, cand + 8)
     for k, w in enumerate(new):
         out[a + 4 * k] = w
-    return out, dict(grid=g, cell=c, key=a, cand=cand)
+    # WIDE: ô tên vẽ chữ toàn khổ
+    fn, sites = name_draw_sites(ins, cand, a)
+    wa = wide_place(ins, len(WIDE))
+    for k, w in enumerate(WIDE):
+        out[wa + 4 * k] = bl_word(wa + 4 * k, fn) if w is None else w
+    for site in sites:
+        out[site] = bl_word(site, wa)
+    return out, dict(grid=g, cell=c, key=a, cand=cand, wide=wa, draw=fn, sites=sites)
 
 
 # ---------------------------------------------------------------- áp
@@ -507,6 +598,8 @@ def apply(nso, t, reserved=()):
         im.write(a, struct.pack('<I', w))
     report.append('namekbd: gõ thẳng: lưới 0x%x (13 cột), ô 0x%x (cột*%d + %d), phím 0x%x -> chọn ứng viên 0x%x' % (
         at['grid'], at['cell'], PITCH, ORIGIN_X, at['key'], at['cand']))
+    report.append('namekbd: ô tên chữ toàn khổ: đoạn 0x%x (%d lệnh) -> hàm vẽ chữ 0x%x, 5 lệnh vẽ ô tên %s' % (
+        at['wide'], len(WIDE), at['draw'], ' '.join('0x%x' % x for x in at['sites'])))
     report.append('namekbd: phím ' + ' '.join(
         (k[0].decode().strip() if k else '_') for k in keys))
     return report
@@ -571,4 +664,16 @@ def verify(nso, t):
             tgt = a + 40 + off * 4
             if find_seq(ins, CAND, (tgt - 8) // 4, (tgt - 8) // 4) != [tgt - 8]:
                 bad.append('code bấm phím: lệnh b không nhảy tới đoạn chọn ứng viên')
+    wide = [(0xfc000000, 0x94000000) if w is None else w for w in WIDE]
+    hits = find_seq(ins, wide)
+    if len(hits) != 1:
+        bad.append('code ô tên toàn khổ: %d chỗ khớp, cần 1' % len(hits))
+    else:
+        wa = hits[0]
+        callers = [i * 4 for i, w in enumerate(ins) if w >> 26 == 0x25 and branch_target(i * 4, w) == wa]
+        if len(callers) != 5:
+            bad.append('code ô tên toàn khổ: %d lệnh bl gọi đoạn này, cần 5' % len(callers))
+        for c in callers:
+            if not (ins[c // 4 - 1] == MOV_X3_X20 or list(ins[c // 4 - len(NAME_INIT):c // 4]) == NAME_INIT):
+                bad.append('code ô tên toàn khổ: lệnh gọi 0x%x không phải chỗ vẽ ô tên' % c)
     return bad

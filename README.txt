@@ -75,7 +75,9 @@ GIAO DIỆN (UI.bat = ui_tex.py rồi exe_ui.py)
     (13 phím mỗi hàng, cột cách 48 px trải đúng bề rộng lưới kana cũ). Bấm A là chữ vào tên ngay (không còn ô ứng viên),
     B xoá chữ cuối, đủ 5 ký tự (giới hạn của game) thì con trỏ tự sang OK. Ba lệnh code sửa (tìm bằng chuỗi lệnh gốc, MG
     và FD cùng dạng): dựng lưới bỏ cột >= 13 thay cho cột 5/11, x ô = cột*48 + 90 thay cho cột*36 + 90, bấm phím nhảy
-    thẳng vào đoạn chọn ứng viên số 0. Chuỗi chữ ghi vào vùng các chuỗi ứng viên kana cũ (chỉ bảng phím trỏ tới), sửa
+    thẳng vào đoạn chọn ứng viên số 0. Ô tên có 5 gạch cách 32 px: 5 lệnh vẽ ô tên đi qua một đoạn code mới ở cuối .text
+    đổi chữ ASCII thành chữ toàn khổ (Ｌｕｎａ, cùng nét, canh giữa ô 32) chỉ lúc vẽ, nên mỗi chữ nằm đúng trên gạch của nó;
+    tên lưu trong game vẫn là ASCII. Chuỗi chữ ghi vào vùng các chuỗi ứng viên kana cũ (chỉ bảng phím trỏ tới), sửa
     addend RELA của bảng. Ba nút: Delete nằm giữa Reset và OK (khoảng cách hai bên bằng nhau), ô vàng khi chọn nới
     theo chữ (lệnh mov w8,#72 của từng nút).
   exe_ui.py đọc dist\FONT\exefs\<MG|FD>\main nên dist\UI\<MG|FD>\exefs\main ĐÃ GỒM bản vá khoảng cách chữ: dùng file này thay cho exe của FONT.
