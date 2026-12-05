@@ -3,16 +3,17 @@ MG = script_1 (bản chính), raw = script (cùng game, bản cũ hơn), FD = sc
 Cảnh thử nghiệm (ev16xx, evtest) bị bỏ qua: không dịch, copy nguyên khi build (config skip_files).
 
 NSP CÓ BA CHƯƠNG TRÌNH - mod phải đặt đúng thư mục của chương trình (rất dễ nhầm, sai là màn hình đen, log không báo lỗi)
-  0100a460141b8000  AliceMPA   trình chọn game (hai ô: 白と黒のアリス / Twilight line). Không vá, để trống.
+  0100a460141b8000  AliceMPA   trình chọn game (hai ô: 白と黒のアリス / Twilight line). Không vá exe; romfs chỉ có ảnh Caution (UI.bat).
   0100a460141b8001  AliceNX    白と黒のアリス gốc. Script y hệt source\script1 (MG)  -> sheet "alice 1", dist\MG
   0100a460141b8002  AliceFDNX  Twilight line. Script y hệt source\script2 (FD)      -> sheet "alice 2", dist\FD
-  Mod Ryujinx/Astris: <sdcard>\atmosphere\contents\0100a460141b8001\{exefs\main, romfs\font.fnt, font_b.fnt, romfs\script\*.qui}
+  Mod Ryujinx/Astris: <sdcard>\atmosphere\contents\0100a460141b8001\{exefs\main, romfs\font.fnt, font_b.fnt, romfs\script\*.qui,
+  romfs\menu|sys|manual (ảnh UI)}; màn chọn game: contents\0100a460141b8000\romfs\menu\caution.bntx.gz
   (ví dụ ~/Documents/Ryujinx/sdcard/atmosphere/contents/...). Vào game bằng ô bên trái ở màn hình chọn.
   Mỗi chương trình có exefs\main riêng (hàm bước chữ nằm ở địa chỉ khác nhau): không dùng exe của chương trình này cho chương trình kia.
   nsp.py romfs/exefs (engines\rrlib\tools) mặc định lấy chương trình LỚN NHẤT = Twilight line (...8002), không phải game gốc.
 
 CÀI ĐẶT (một lần)
-  1. Python 3.10+ (tick "Add python.exe to PATH"), rồi:  pip install openpyxl
+  1. Python 3.10+ (tick "Add python.exe to PATH"), rồi:  pip install openpyxl pillow numpy   (pillow, numpy cho UI.bat)
   2. Đặt 3 thư mục script vào source\: script1 (MG), script (raw), script2 (FD)
   3. Đổi .env.example thành .env, điền GEMINI_API_KEY và/hoặc GROQ_API_KEY
 
@@ -27,6 +28,7 @@ QUY TRÌNH
   6. BUILD.bat              tạo dist\MG, dist\raw, dist\FD (đã thay tên người nói bằng names.csv, xem mục dưới).
                             Chép thư mục script cần dùng vào mod trong Eden (romfs\script).
   7. FONT.bat               vá khoảng cách chữ + tên mặc định nữ chính, tạo dist\FONT (xem mục KHOẢNG CÁCH CHỮ).
+  8. UI.bat                 giao diện tiếng Anh: ảnh nút/nhãn + chuỗi trong exe, tạo dist\UI (xem mục GIAO DIỆN). Chạy SAU FONT.bat.
 
 SHEET Xung_ho (bảng tên đầy đủ - sửa ở đây là đổi trong toàn bộ bản dịch)
   Cột A tên JP | B tên EN chuẩn | C Male/Female | D cách viết sai thường gặp, cách nhau bằng ;
@@ -53,6 +55,32 @@ KHOẢNG CÁCH CHỮ (FONT.bat) - cách căn chữ giống mod CollarxMalice
     nên mặc định là --squeeze 1 (chữ rộng như gốc, giống bản chưa thu hẹp). Đổi --squeeze không cần BUILD lại.
   Font game không có vài ký tự: build.py tự đổi — thành ― (U+2015), é è à ï thành e e a i, U+2011 thành -, U+3000 thành dấu cách, ﹗ thành !
   (xem logs\char_report.txt). Ký tự nào chưa có cách thay sẽ được báo "CẢNH BÁO" khi build; thêm cách thay vào "char_map" trong config.json.
+
+GIAO DIỆN (UI.bat = ui_tex.py rồi exe_ui.py)
+  Chữ giao diện không nằm trong script/sheet: một phần là ẢNH trong romfs, phần còn lại là chuỗi UTF-8 trong exefs\main.
+  Làm cho cả MG (...8001) và Twilight line (FD, ...8002).
+  - ui_tex.py + ui_text.csv: 31 ảnh MG + 32 ảnh FD. Nút Ⓐ決定/Ⓑ戻る... (chữ Anh đặt sát biểu tượng như bản Nhật), nhãn màn Option
+    (−/+ ở hai đầu thanh trượt), dòng hướng dẫn Album, hồ sơ 6 nhân vật màn Status, màn Caution (game + màn chọn game), trang hướng
+    dẫn phím (manual\001), dòng bản quyền. FD: 18 ảnh giống hệt MG (dùng lại cách làm của MG), thêm opt_label3/4/5 (Voice Volume,
+    Kalmia/Stella/Rui/Others, phím tắt), hồ sơ Status mới. Dòng riêng của FD trong ui_text.csv ghi file là FD:tên_file.
+    Xoá chữ Nhật bằng nội suy nền rồi vẽ Times New Roman Bold; xem trước (trên gốc, dưới mới) ở logs\ui_preview.
+    Ảnh gốc: source\ui\MG\romfs\..., source\ui\FD\romfs\..., source\ui\LAUNCHER\romfs\menu\caution.bntx.gz - lấy đúng chương trình.
+  - exe_ui.py + exe_ui.csv (MG, 227 chuỗi) / exe_ui_fd.csv (FD, 148 chuỗi): hộp thoại hỏi/báo, tên chương, kết thúc, tên cảnh/nhạc,
+    48 tóm tắt chương, nút màn nhập tên Back/Reset/Delete/OK. Ghi đè tại chỗ, chữ Anh không được dài hơn số byte chữ Nhật; độ rộng đo
+    bằng bảng bước chữ của FONT.bat (giới hạn theo nhóm, tính chung chữ Nhật của MG và FD; xem dòng đầu logs\exe_ui_<MG|FD>_report.txt).
+    Tóm tắt chương viết liền một đoạn trong ô en, tool tự ngắt (mỗi dòng <= 560 px / 36 ký tự, <= 6 dòng).
+    Không dịch: アリス, 女王 (game so sánh chuỗi).
+    python exe_ui.py --prog FD chỉ dựng một chương trình; python exe_ui.py --check kiểm tra lại dist\UI\*\exefs\main.
+  - namekbd.py (exe_ui.py tự gọi): màn nhập tên đổi sang bàn phím A–Z. Hàng 1 A..O, hàng 2 P..Z - ' . , hàng 3 1..0 ! ?, ô trống ở
+    các chỗ còn lại. Chọn một chữ thì ô gợi ý hiện chữ hoa + chữ thường của nó (chọn một trong hai). Tên tối đa 5 ký tự (giới hạn của game).
+    Chuỗi A–Z ghi vào vùng các chuỗi gợi ý kana cũ (chỉ bảng phím trỏ tới), sửa addend RELA của bảng. Ba nút: Delete nằm giữa Reset và
+    OK (khoảng cách hai bên bằng nhau), ô vàng khi chọn nới theo chữ (lệnh mov w8,#72 của từng nút).
+  exe_ui.py đọc dist\FONT\exefs\<MG|FD>\main nên dist\UI\<MG|FD>\exefs\main ĐÃ GỒM bản vá khoảng cách chữ: dùng file này thay cho exe của FONT.
+  Cài: dist\UI\MG\romfs\* -> contents\0100a460141b8001\romfs\ ; dist\UI\MG\exefs\main -> contents\0100a460141b8001\exefs\main ;
+       dist\UI\FD\romfs\* -> contents\0100a460141b8002\romfs\ ; dist\UI\FD\exefs\main -> contents\0100a460141b8002\exefs\main
+       (FD cũng cần dist\FONT\romfs\font.fnt, font_b.fnt trong contents\0100a460141b8002\romfs\ - exe đọc bảng bước chữ trong đó) ;
+       dist\UI\LAUNCHER\romfs\* -> contents\0100a460141b8000\romfs\ (chỉ romfs, không chép exe vào 8000).
+  Chưa làm: chữ trên logo/ảnh tiêu đề.
 
 TÊN NGƯỜI NÓI (names.csv)
   Tên trên khung tên là chuỗi trong script ('スノウ ...), không nằm trong sheet. BUILD.bat đổi mỗi 'ký-hiệu ở tham số đầu của
@@ -87,6 +115,6 @@ LƯU Ý
   - Dòng game ghép bằng (str-append "chữ" (name-w) "chữ") (như （私の名前は、Luna） ở ev0101) giờ được trích như dòng thoại có thẻ
     [name-w]/[name-b]. Hai dòng của ev0101 đã được thêm vào sheet alice 1 01 (ID ...029a/029b). extra_translations.csv
     (kind,speaker,jp,en,note) dùng cho dòng nào chưa có trong sheet; ô trong sheet được ưu tiên. str-append có thành phần khác (số, biến) vẫn chưa hỗ trợ.
-  - Chưa làm: thu nhỏ chữ khi tràn khung (chưa biết khung thoại của engine), màn hình nhập tên.
+  - Chưa làm: thu nhỏ chữ khi tràn khung (chưa biết khung thoại của engine). Màn nhập tên: xem namekbd.py ở mục GIAO DIỆN.
     wrap_px 768 suy ra từ độ rộng các dòng Nhật trong script (khung chắc chắn chứa được), chưa đo bề rộng khung thật trong game.
   - Khoá API không được dán vào chat hay gửi cho ai.

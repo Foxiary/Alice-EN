@@ -1,0 +1,149 @@
+addr,kind,jp,en
+b7332,synopsis,ジャックと琉唯の戦いはジャックが\n優勢だった。琉唯にとどめを刺そう\nとしたその時、集まった民衆の声が\n聞こえてきて……。琉唯を王に、と\nいう声が次第に大きくなっていく中\nで、主人公は民衆に向けて告げる。,"Jack gains the upper hand in his fight with Rui. Just as he moves to finish him, the voices of the gathered crowd ring out... As calls to make Rui king grow louder, the heroine addresses the people."
+b7486,dialog,システムデータを読み込みました,System data loaded.
+b74b4,title,モノクロアリス,Monochrome Alice
+b74ca,title,カラフルアリス,Colorful Alice
+b791d,chapter,アフター プロローグ,Lover's Day: Prologue
+b794a,dialog,システムデータを保存しました,System data saved.
+b7975,name,レイン,Rain
+b797f,title,黒ノ陰謀,Black Plot
+b798c,title,決戦ワンダーランド,Showdown Wonderland
+b7cd3,synopsis,ネロが贖罪の旅から戻って一年、主\n人公とネロは忙しく、なかなか会え\nない日々を過ごしていた。そんなあ\nる日、ネロが働くカフェに主人公と\nカノンが遊びに行くことに。そこで\nカノンは二人からある話を聞く。,"A year after Nello returned from his journey of atonement, he and the heroine are too busy to meet. One day, she and Kanon visit the café where Nello works, and Kanon hears some news from the two."
+b7e4f,label,ＯＬＤ　ＤＡＴＡ,OLD DATA
+b7e80,dialog,削除します,Delete data?
+b7e90,dialog,設定を反映せずに戻ります,Go back without applying?
+b7eb5,title,メメントモリ,Memento Mori
+b817a,synopsis,夕方を取り戻し、双子の女王の即位\nにより黒の世界に平穏が訪れた。多\n忙な日々を過ごす二人は以前のよう\nに一緒に過ごせなくなっていた。ス\nノウに会えなくて寂しい主人公はミ\nネットからあるおまじないを聞く。,"With evening restored and the twin queens crowned, peace comes to the Black World. Busy days keep the two apart. Lonely without Snow, the heroine learns a certain charm from Minette."
+b82a0,synopsis,カノンが主人公のアリスの血を取り\n込もうとしていると琉唯に気づかれ\nてしまう。激高した琉唯が短剣を投\nげつけるとカノンの背中に刺さって\nしまい……。,"Rui notices Kanon trying to take in the heroine's Alice blood. Enraged, Rui hurls a dagger, and it pierces Kanon's back..."
+b8397,chapter,アナザー 第３章,Another Line Ch.3
+b83ae,dialog,ＢＬＡＣＫ ＳＩＤＥをはじめます,Begin BLACK SIDE.
+b83dd,label,ＷＨＩＴＥ　ＳＩＤＥ,WHITE SIDE
+b8854,chapter,アナザー 第２章,Another Line Ch.2
+b886b,chapter,アフター 黒エンディング,Lover's Day: Black Ending
+b888e,dialog,選択肢はありませんでした,There were no choices.
+b88b3,dialog,未読の文章がありました,Reached unread text.
+b88d5,dialog,初期設定に戻します,Restore default settings?
+b88f1,dialog,『巻き戻し』,“Rewind”
+b8f44,label,？？？？？,?????
+b8fa4,label,キャラクター選択,Character Select
+b8fc6,dialog,前回と同じ名前を使用します,Use the same name again?
+b8fee,label,？？？？？？？？,????????
+b9007,label,アフターストーリー,Lover's Day
+b942d,chapter,第２章 黄昏,Ch.2 Twilight
+b9446,title,静かな夜,Quiet Night
+b9453,title,優しく、そして時には,"Gently, and at Times"
+b9472,title,虚のセカイ,Hollow World
+b98b1,synopsis,次々と起こる問題に不安が募ってい\nく主人公たち。問題解決のために全\n員で手分けして調べることに。そん\nな中、琉唯は自分が迷い込んだのが\n黒の世界であることを知って……。,"Problem after problem leaves the heroine and the others uneasy, so they split up to investigate. Meanwhile, Rui learns that the place he has wandered into is the Black World..."
+b99a6,synopsis,レインたちを説得し、虚の世界が現\nれる可能性が高いという街にやって\nきた主人公たち。街に着いた途端、\n虚の世界に迷い込んでしまう。ハン\nプティダンプティがいれば虚の世界\nで迷わないということだが……。,"Having persuaded Rain and the others, the heroine's group comes to a town where the Hollow World is likely to appear, and strays into it on arrival. Humpty Dumpty should keep them from getting lost, but..."
+b9ac9,synopsis,恋人という関係になってからしばら\nく経ち、逢山学院高校を卒業した二\n人。大学進学を機に一緒に住むよう\nになり、幸せな日常を過ごしていた\nが、主人公はジャックにある不満を\n持っていて……。,"Some time after becoming lovers, the two graduate from Aiyama Academy. Moving in together for college, they live happily, but the heroine has one complaint about Jack..."
+b9bf8,button,削除,Delete
+b9bff,button,決定,OK
+b9c74,dialog,好感度を最大にして開始します\n（いいえで最低値になります）,Start with max affection?\n(No starts at the minimum.)
+ba184,prefix,カノン：,Kanon: 
+ba191,chapter,アナザー バッドエンド,Another Line: Bad End
+ba1b1,dialog,ロードします,Load this data?
+ba1c4,name,スノウ,Snow
+ba4ae,synopsis,琉唯に捕まってしまった主人公。ス\nノウとカルミアは主人公を助けようと\nする。必死に抵抗する主人公は琉唯に\n噛みつくが、それが琉唯を激高させ\nてしまう。激高した琉唯は勢いのま\nま、主人公にナイフを……。,"The heroine is captured by Rui. Snow and Kalmia try to save her. Struggling desperately, she bites Rui, which sends him into a rage, and in his fury he turns his knife on her..."
+ba5e1,prefix,ネロ：,Nello: 
+ba5eb,chapter,アナザー 第１章,Another Line Ch.1
+ba609,dialog,クイックセーブしました,Quick saved.
+ba62b,dialog,ＷＨＩＴＥ ＳＩＤＥをはじめます,Begin WHITE SIDE.
+baa11,synopsis,カノンが帽子店をオープンし、主人\n公はカノンを手伝いながら忙しい毎\n日を過ごしていた。そんなある日、\n一組の老夫婦と出会う。後日、その\n夫婦の主人が帽子を作ってほしいと\n店にやってきて……。,"Kanon opens his hat shop, and the heroine spends busy days helping him. One day they meet an elderly couple. Later, the husband comes to the shop asking Kanon to make him a hat..."
+bab25,synopsis,カノンと再会してから数日。主人公\nは以前の記憶を少しずつ思い出して\nいた。同時にカノンへの想いも思い\n出していたが、また好きになっても\nらえるのか不安になってしまう。し\nかし、それはカノンも同じで……。,"A few days after reuniting with Kanon, the heroine slowly recalls her old memories and her feelings for him. She worries whether he could love her again, but Kanon feels the same..."
+bac94,dialog,『クイックロード』,“Quick Load”
+bacb0,dialog,『ルート選択』,“Route Select”
+bb09a,synopsis,女王暗殺のため城に乗り込んできた\n琉唯に囚われてしまう主人公だった\nが、レインに無事助け出される。\nほっとしたのも束の間、法廷に\nジョーカーが入り込んでいるのを\n見つけて……。,"Rui storms the castle to assassinate the Queen and seizes the heroine, but Rain rescues her. Her relief is brief, for she spots the Joker slipping into the courtroom..."
+bb199,synopsis,城の禁書室で琉唯に遭遇したスノウ\nたち。琉唯は過去の復讐のため、\n『鍵の能力』を使って女王を殺そう\nとする。スノウとカルミアは主人公\nを守ろうと琉唯と対峙するが……。,"Snow and the others run into Rui in the Restricted Section. Seeking revenge for the past, Rui tries to kill the Queen with his “Key ability.” Snow and Kalmia face him to protect the heroine..."
+bb290,chapter,第１章 違和感,Ch.1 Something Off
+bb2a4,title,キラメク青空,Sparkling Blue Sky
+bb2b7,title,ドタバタスープ,Slapstick Soup
+bb6bc,synopsis,手分けして手がかりを探す中、スノ\nウが体調を崩して寝込んでしまう。\nスノウに早く元気になってほしい主\n人公は『モックタートルの涙』を買\nうため、一人で街に出かける。する\nとそこである青年に出会い……。,"While they search for clues, Snow falls ill. Wanting him well soon, the heroine goes into town alone to buy “Mock Turtle's Tears,” and there she meets a young man..."
+bb7df,synopsis,ジョーカーと再び遭遇したネロ。指\n定された場所に行くとジョーカーは\n琉唯と一緒に現れる。琉唯の姿に驚\nくネロは会ったことがあると告げる\nが、琉唯は知らないという。訝しみ\nながらもネロは話を聞くことに。,"Nello runs into the Joker again. At the appointed place, the Joker appears with Rui. Startled, Nello says they have met before, but Rui denies it. Suspicious, Nello agrees to hear them out."
+bb91a,prefix,黒共通：,Black: 
+bbdb8,synopsis,壊れた鏡を無事修復し、黒の世界に\n戻ってきたミネットたち。狂暴化し\nていたダムとディーも元の状態に戻\nり、白の世界の異変もなくなった。\nそしてカルミアの記憶も戻ったよう\nで……。,"With the broken mirror repaired, Minette and the others return to the Black World. Dum and Dee are back to normal, the White World is calm again, and Kalmia's memory seems to have returned..."
+bbeba,synopsis,白の世界と黒の世界で離れて暮らす\n主人公とミネット。ミネットは時間\nを見つけては主人公に会いに白の世\n界と黒の世界を行き来していた。そ\nんなある日、ミネットはジャックに\nこのままでいいのかと言われる。,"The heroine and Minette live apart, one in each world, and Minette makes time to cross over to see her. Then one day, Jack asks Minette if he is fine with things as they are."
+bbfdd,synopsis,『アリスの血』を飲み、琉唯と対峙\nするネロ。琉唯が主人公を攻撃をし\nようとした瞬間、琉唯はジョーカー\nに刺されていた。何が起きたのかわ\nからず混乱する一同に、ジョーカー\nが思いもよらないことを告げる。,"Nello drinks “Alice's blood” and confronts Rui. The instant Rui moves to attack the heroine, the Joker stabs him. As everyone reels in confusion, the Joker reveals something unexpected."
+bc12f,chapter,第２章 連れ去られたアリス,Ch.2 Alice Taken Away
+bc155,dialog,クイックロードします,Load the quick save?
+bc174,dialog,%sの物語をはじめます,Begin %s's story.
+bc192,name,ミネット,Minette
+bc19f,label,プロローグ,Prologue
+bcc9b,prefix,ミネット：,Minette: 
+bccab,title,ウサギノスタルジア,Rabbit Nostalgia
+bcfe8,synopsis,地下室で発見された謎の少年・カル\nミア。そして時を同じくして起きた\n問題。『虚の世界』『割れた鏡』の\n解決のため、スノウたちはまず王立\n図書館で手がかりを探すことに。,"Kalmia, a mysterious boy found in a basement, and troubles arising at the same time. To deal with the “Hollow World” and the “broken mirror,” Snow and the others first search the Royal Library."
+bd156,prefix,ジャック：,Jack: 
+bd166,chapter,第３章 白の世界のお茶会,Ch.3 White World Tea Party
+bd189,chapter,第４章 双子の女王,Ch.4 The Twin Queens
+bd1aa,title,吸欲の果てに,End of Craving
+bd84f,synopsis,黒と白の世界で互いの住人が迷い込\nむ事件が起き、同時に二つの世界を\n繋いでいる鏡が割れてしまった。迷\nい込む事件に『虚の世界』が関係し\nていることがわかり、ミネットたち\nは近くの街へ調査に行くことに。,"People of the two worlds stray into each other's, and the mirror linking them breaks. Learning the “Hollow World” is behind it, Minette and the others go to investigate a nearby town."
+bd972,synopsis,逢山学院高校を卒業し、黒の世界に\n戻ってきた主人公。城に到着すると\nレインたちが出迎えてくれる。皆が\n主人公にかまうので、なかなか二人\nきりになれないミネットはモヤモヤ\nしてしまい……。,"After graduating from Aiyama Academy, the heroine returns to the Black World, where Rain and the others greet her. With everyone fussing over her, Minette can hardly get her alone and grows restless..."
+bdab2,chapter,アフター 白エンディング,Lover's Day: White Ending
+bdadb,dialog,アナザーストーリーをはじめます,Begin Another Line.
+bdb09,title,白黒アリスのホ短調,Alice in E Minor
+bdbc8,button,戻る,Back
+be044,synopsis,双子の女王として即位した主人公。\n忙しく執務をこなし、恋人のレイン\nとはすれ違いの会えない日々を\n過ごしていた。レインもその状態に\n限界を感じ、主人公をデートに誘う\n計画を立てようとする。,"Crowned as one of the twin queens, the heroine is swamped with duties and keeps missing her lover Rain. Reaching his limit, Rain sets out to plan a date with her."
+be18b,label,破損データ,Corrupted Data
+be1d7,prefix,スノウ：,Snow: 
+be1e4,chapter,アナザー グッドエンド,Another Line: Good End
+be204,title,白と黒のアリス　メインテーマ,White & Black Alice Theme
+be22f,title,夢の中のアリス,Alice in a Dream
+be245,label,アナザーストーリー,Another Line
+be51d,synopsis,ミネットからプレゼントされた手鏡\nに魔力を込め、黒の世界と通信がで\nきるようになった。しかし、魔力を\n使ったことでカルミアが再び倒れて\nしまう。その後目を覚ましたカルミ\nアだが、様子が少し違っていた。,"With magic poured into the hand mirror from Minette, they can now talk with the Black World. But the effort makes Kalmia collapse again, and when he wakes, he seems a little different."
+be640,synopsis,カルミアが持ってきた本から、黒の\n世界が虚の世界に侵食されているこ\nとに気づく主人公。スノウからの最\n新の報告では身元不明者が近くの街\nに多く現れているという。早速その\n街で調査をしようと提案する。,"From a book Kalmia brought, the heroine sees the Hollow World eating into the Black World. Snow reports many unidentified people in a nearby town, so she proposes investigating there."
+be799,prefix,レイン：,Rain: 
+be7a6,name,ジャック,Jack
+bf32b,title,メタモルフォーゼ,Metamorphose
+bf730,synopsis,記憶の一部を取り戻したジョーカー\nことステラ。カルミアと会ったこと\nで錯乱してしまい、主人公たちに剣\nを向ける。そんなジョーカーを見た\nカルミアは何かを呟き……。,"Stella, the Joker, regains part of her memory. Meeting Kalmia throws her into confusion, and she turns her sword on the heroine and the others. Seeing her, Kalmia murmurs something..."
+bf81c,synopsis,記憶が戻り、ジョーカーとの繋がり\nも思い出したカルミア。主人公も必\n死にジョーカーを説得するが一向に\n耳を貸そうとしない。そしてそのま\nま主人公に攻撃をして……。,"His memory back, Kalmia recalls his bond with the Joker. The heroine desperately tries to persuade the Joker, who refuses to listen and attacks her..."
+bf927,chapter,アナザー プロローグ,Another Line: Prologue
+bf944,dialog,タイトルに戻ります,Return to the title screen?
+bf960,dialog,選択した章から開始します,Start from this chapter?
+c00fa,synopsis,『虚の世界』を通って白の世界へき\nてしまったミネットたち。白の世界\nで調査を進めると、逢山学院高校に\n異変が起こっていた。その異変の調\n査をする中、カルミアが倒れてしま\nい……。,"Passing through the “Hollow World,” Minette and the others end up in the White World, where something strange is happening at Aiyama Academy. While they investigate, Kalmia collapses..."
+c0248,dialog,シーン再生を中断します,Stop the scene replay?
+c026a,dialog,『%s』,“%s”
+c0273,dialog,アフターストーリーをはじめます,Begin Lover's Day.
+c02a1,title,お茶会のための弦楽奏,Strings for a Tea Party
+c0925,synopsis,白と黒の世界を繋いでいる鏡は本来\n二つで一つだということがわかり、\nネロはもう一つの鏡の捜索をするこ\nとに。禁書室で手がかりを探すため\n城に向かっていたネロだが、途中で\n怪しい男の不穏な会話を耳にする。,"Learning the mirror linking the two worlds is one of a pair, Nello searches for the other. On his way to the Restricted Section, he overhears a suspicious man's ominous talk."
+c0abf,chapter,第１章 追放された女王,Ch.1 The Exiled Queen
+c0adf,dialog,『未読の文章がありました』,“Reached unread text”
+c0b07,title,ピアノとチェロによるレクイエム,Requiem for Piano and Cello
+c0fac,synopsis,新米女王として執務をこなす日々を\n過ごす主人公。そしてネロも側近見\n習いとして慣れない仕事を一生懸命\nこなしていた。しかし失敗続きのネ\nロは明るく振る舞いつつも気にして\nいる様子で……。,"The heroine spends her days on duties as a new queen, and Nello works hard at unfamiliar tasks as an apprentice aide. But after one mistake after another, Nello seems troubled behind his smile..."
+c10ba,synopsis,アリスの血の力を借りて時間を巻き\n戻したカノンは主人公が無事なこと\nを喜ぶ。主人公に事情を説明し、時\n間を巻き戻す前に起こった事を繰り\n返さないよう先回りして止めること\nに。,"Having turned back time with the power of Alice's blood, Kanon rejoices that the heroine is safe. He explains everything, resolving to get ahead of events so the past won't repeat."
+c11e3,name,ネロ,Nello
+c11ea,label,共通,Common
+c11f1,title,回帰する想い,Returning Feelings
+c143c,synopsis,記憶を取り戻し、ジョーカーこと\nステラとの関係も思い出したカルミ\nア。ステラの話を聞く三人は彼女の\n苦悩を知り、ジョーカーの失われた\n記憶を辿るため、主人公は\n『アリス』を使うことを提案する。,"With his memory back, Kalmia recalls his tie to Stella, the Joker. Hearing her story, the three learn of her anguish, and the heroine proposes using “Alice” to trace the Joker's lost memories."
+c1553,synopsis,重傷を負ったレインも無事回復し、\n白の世界で普通の学生生活を送る\n主人公とレイン。穏やかな日常に\n幸せを感じる一方、主人公はレイン\nの幸せを奪ってしまったのではない\nかと思いつめてしまう。,"Rain recovers from his grave wounds, and the two lead ordinary student lives in the White World. Happy as she is, the heroine broods over whether she has robbed Rain of his happiness."
+c1664,synopsis,琉唯がアサギと怪しい動きをしてい\nることを知ったスノウたち。警戒を\n強める中、街で怪しいハーブティー\nが出回ってしまう。急いで回収する\nと同時に封印された鏡を探すためス\nノウたちは湖に出かける。,"Snow and the others learn Rui is up to something with Asagi. As they tighten security, a suspicious herbal tea spreads in town. While recalling it, they head to a lake to find the sealed mirror."
+c177e,synopsis,カルミアが倒れた原因は、虚の世界\nの影響と魔力不足が原因だったこと\nがわかる。一向に目を覚ます気配が\nないカルミアのために、ミネットは\n様々な方法を試すことに。,"Kalmia's collapse turns out to be caused by the Hollow World and a lack of magic. As he shows no sign of waking, Minette tries one method after another to help him."
+c1867,synopsis,『鍵の能力』を打ち破ったジャック\nは倒れた琉唯にとどめを刺そうと剣\nを振り上げる。琉唯はもう一度『鍵\nの能力』を使いジャックから逃れる\nと、主人公に向かって駆け出す。,"Breaking through the “Key ability,” Jack raises his sword to finish the fallen Rui. Rui uses the “Key ability” once more to escape Jack, then rushes at the heroine."
+c19da,dialog,『%s』でよろしいですか？,Is “%s” correct?
+c1e65,synopsis,カルミアと二人の女王のアリスの力\nで割れた鏡は元通りに。その翌日、\n女王戴冠記念パレードが開催される\n中、ジョーカーの姿を発見したネロ\nは、急いで後を追うが見失ってしま\nう。すると突然爆発が起こり……。,"Kalmia and the two queens' Alice power restore the broken mirror. At the next day's coronation parade, Nello spots the Joker and gives chase, but loses her. Then, an explosion..."
+c2008,chapter,第４章 裁判,Ch.4 The Trial
+c202c,name,カノン,Kanon
+c2036,label,ＢＬＡＣＫ ＳＩＤＥ,BLACK SIDE
+c237e,synopsis,鏡が本来は二つで一つだという事実\nを突き止めた主人公たち。\n主人公たちに代わり、ミネットと\nカルミアが失われたもう一つの鏡\nを探しにいくことに。,"The heroine and the others discover the mirror was originally one of a pair. In their place, Minette and Kalmia set out to find the other, lost mirror."
+c244f,synopsis,街で琉唯と出会った主人公。そのこ\nとをスノウに話すと、スノウは琉唯\nに会いたいと言う。翌日、琉唯と会\nうため街にやってきた二人。運良く\n琉唯と会うことができたがスノウと\n琉唯の間には不穏な空気が。,"The heroine meets Rui in town. When she tells Snow, he wants to meet Rui too. The next day the two go to town and luckily find him, but the air between Snow and Rui turns tense."
+c256c,synopsis,様々な問題が起こり、レインたちは\n手分けして調べることに。主人公も\n手伝うことになり、カノンの店の書\n斎に向かう。そこには魔法関連の書\n物が多数あり、カノンにかけられた\n魔法のことを考えてしまう。,"With problems piling up, Rain and the others split up to investigate. The heroine helps too, visiting the study in Kanon's shop, whose many books on magic make her think of the spell on Kanon."
+c2689,synopsis,カノンの店の書斎で手がかりを見つ\nけた主人公たちは急いで城に戻る。\nすると城の前でネロに会い、城内に\n侵入者があったことを知る。急いで\n禁書室を調べてみると、ある一冊の\n書物が不自然なことに気づく。,"Finding a clue in Kanon's study, the heroine's group hurries back to the castle. Nello meets them there: there was an intruder. Checking the Restricted Section, they notice a book out of place."
+c283c,prefix,白共通：,White: 
+c2849,chapter,アナザー 第４章,Another Line Ch.4
+c2860,dialog,上書きします,Overwrite?
+c2873,dialog,まだ開放されていません,Not unlocked yet.
+c2895,title,黒のセカイ,World of Black
+c2c0f,synopsis,スノーフレークタウンに調査に行く\nことになったレイン・カルミア・主\n人公。街で話を聞くと虚の世界の影\n響を受けていることがわかる。その\nまま調査を続けていると突如、虚の\n世界に迷い込んでしまう。,"Rain, Kalmia, and the heroine go to investigate Snowflake Town. Asking around, they learn the town is affected by the Hollow World. As they keep going, they suddenly stray into the Hollow World."
+c2d29,synopsis,割れてしまった鏡、そしてその影響\nで狂暴化してしまった鏡番のダムと\nディー。その所為で鏡の修復ができ\nず、困っていた。そんな中、ネロは\nスノウたちの代わりに調査をお願い\nされ、調べることに。,"The broken mirror has turned the mirror guards Dum and Dee violent, so it can't be repaired. Amid this, Nello is asked to investigate in Snow's place, and he sets to work."
+c2e3d,synopsis,邪魔をされ、怒りのままにナイフを\n振り上げる琉唯。主人公はとっさに\nネロを庇い、琉唯のナイフに刺され\nてしまう。そのまま琉唯は何度もナ\nイフを振り上げ……。,"Thwarted, Rui raises his knife in fury. The heroine shields Nello on instinct and is stabbed. Rui raises the knife again and again..."
+c2fc3,dialog,指定の場所に巻き戻します,Rewind to this point?
+c2fe8,dialog,『次の選択肢へ』,“Next Choice”
+c3406,synopsis,恋人になった二人は幸せな日々を過\nごしていた。ある日主人公はミネッ\nトと楽しげに話しているジャックの\n姿を見てしまう。その表情は自分\nといる時には見せたことがない表情\nで、主人公はモヤモヤしてしまう。,"Now lovers, the two spend happy days together. One day the heroine sees Jack chatting cheerfully with Minette, wearing a look he has never shown her, and she can't shake the feeling."
+c3529,synopsis,もう一つの鏡の封印を解き、魔力不\n足で倒れてしまったカルミア。命に\n別状はなく、一同は安心していた。\nそして、残る問題は割れた鏡の再生\nと虚の世界の封印となるが、解決に\nはカルミアの力が必要で……。,"Kalmia breaks the seal on the other mirror and collapses, but his life is not in danger. What remains is restoring the broken mirror and sealing the Hollow World, and that needs Kalmia's power..."
+c36d1,chapter,第３章 黒の世界の住人,Ch.3 Black World Dwellers
+c39c7,synopsis,主人公たちが城に戻って間もなく、\n暴動が起こる。ナインたちが鎮圧の\nために街へ出た矢先、城でも爆発が\n起きてしまう。大勢の侵入者が城の\n中に入りこみ、その中には琉唯の姿\nもあった。,"Soon after the heroine's group returns, a riot breaks out. As Nine and the others head into town to quell it, an explosion rocks the castle. Intruders pour inside, and Rui is among them."
+c3acc,button,初期,Reset
+c3b06,dialog,次の選択肢まで飛びます\n（未読箇所で停止します）,Skip to the next choice?\n(Stops at unread text.)
+c3e7f,synopsis,スノウは植物学の研究者として独立\nし、自らの研究施設を立ち上げた。\n主人公はスノウの助手兼婚約者とし\nて多忙な日々を過ごしている。幸せ\nな日々を過ごす中、結婚式に向けて\n準備を進めることになり……。,"Snow strikes out on his own as a botanist and founds his own research facility. As his assistant and fiancée, the heroine leads busy days. Amid their happiness, they begin preparing for the wedding..."
+c3f9f,synopsis,様々な問題が立て続けに起こり、城\nと女王の警備を強化することに。女\n王の護衛に戻ってくることになった\nジャックだが、主人公にべったりな\nカルミアとどう接していいのかわか\nらず、戸惑ってしまい……。,"With trouble after trouble, security for the castle and the queens is tightened. Jack returns to guard the Queen, but he is at a loss with Kalmia, who clings to the heroine..."
+c40bc,synopsis,『鍵の能力』を持つ人物を探すため\n城を抜け出した主人公。街で聞き込\nみをしようとしていると、見知らぬ\n男性に声をかけられる。間違って声\nをかけてしまったという男性に主人\n公は話を聞いてみることに。,"The heroine slips out of the castle to find the person with the “Key ability.” As she asks around town, a stranger calls out to her. He says it was a mistake, but she decides to talk with him."
+c41f8,title,白のセカイ,World of White
+c4208,title,現実は夢の始まり,Reality Begins a Dream

@@ -1,0 +1,105 @@
+file,item,jp,en,note
+bt_back,label,Ⓑ戻る,Back,nút
+bt_delete,label,Ⓨ削除,Delete,nút (màn save/load)
+bt_logjump,label,Ⓨ巻き戻し,Rewind,nút backlog: quay về câu đang chọn
+bt_no,label,いいえ,No,
+bt_ok,label,Ⓐ決定,OK,
+bt_reset,label,Ⓨ初期設定,Default,nút Option: trả cài đặt mặc định
+bt_stop,label,Ⓨ停止,Stop,dừng giọng thử
+bt_test,label,Ⓧ音声再生,Play Voice,thử giọng (Option)
+bt_voice,label,Ⓐ音声再生,Play Voice,phát giọng
+bt_yes,label,はい,Yes,
+album_bt_ok,label,Ⓐ表示,View,Album
+album_bt_start,label,Ⓧ再生,Play,Album
+sound_start,label,Ⓐ再生,Play,Sound
+opt_label,min,小 / 遅 / 薄,−,đầu trái mọi thanh trượt (chỗ chỉ đủ 1 ký tự)
+opt_label,max,大 / 速 / 濃,+,đầu phải mọi thanh trượt
+opt_label,on,On,On,dòng bật/tắt (chữ Anh có sẵn trong ảnh gốc; vẽ lại cùng cỡ với Read/All)
+opt_label,off,Off,Off,
+opt_label1,row1,BGM,BGM,chữ gốc đã là tiếng Anh; vẽ lại cho cùng cỡ
+opt_label1,row2,SE,SE,
+opt_label1,row3,ウィンドウ透過率,Window Opacity,
+opt_label1,row4,愛キャッチ,Affection Effect,hiệu ứng khi thiện cảm tăng
+opt_label1,row5,主人公表示,Heroine Portrait,
+opt_label2,row1,メッセージ表示速度,Text Speed,
+opt_label2,row2,オートプレイ速度,Auto Speed,
+opt_label2,row3,スキップ速度,Skip Speed,
+opt_label2,row4,スキップモード,Skip Mode,
+opt_label2,read,既読,Read,skip chỉ câu đã đọc
+opt_label2,all,強制,All,skip mọi câu
+opt_label2,row5,選択肢スキップオート継続,Skip/Auto Past Choices,giữ skip/auto sau lựa chọn
+opt_label3,row1,音声音量,Voice Volume,
+opt_label3,row2,レイン,Rain,
+opt_label3,row3,スノウ,Snow,
+opt_label3,row4,ミネット,Minette,
+opt_label3,row5,ジャック,Jack,
+opt_label3,row6,ネロ,Nello,
+opt_label3,row7,カノン,Kanon,
+opt_label3,row8,その他,Others,
+opt_label4,row1,スキップ,Skip,tab Key
+opt_label4,row2,オート,Auto,
+opt_label4,row3,クイックセーブ,Quick Save,
+opt_label4,row4,クイックロード,Quick Load,
+opt_label4,row5,バックログ,Backlog,
+opt_label4,row6,システムメニュー,System Menu,
+opt_label4,row7,スキップモード,Skip Mode,
+album_bar,line1,Ⓛスティック・ドラッグ：視点移動,Stick / Drag: Move view,biểu tượng Ⓛ giữ nguyên ở đầu dòng
+album_bar,line2,Ⓡスティック・ピンチイン／アウト：縮小／拡大,Stick / Pinch in & out: Zoom out / in,biểu tượng Ⓡ giữ nguyên
+album_bar,line3,ⓁⓇ：次の画像 Ⓐ：差分表示 Ⓑ：戻る Ⓧ：説明消去,: Next image|: Variants|: Back|: Hide help,4 phần cách bằng | đứng sau [L][R] / Ⓐ / Ⓑ / Ⓧ
+state_bg0,text,無口でクールな女王の側近。職務第一で、あまり感情を表に出さず、主人公に対しても冷たい態度をとる。白うさぎのスノウの双子の弟。,"The Queen's taciturn, cool-headed aide. Duty comes first; he rarely shows his feelings and is cold even toward the heroine. Younger twin brother of Snow, the White Rabbit.",Rain
+state_bg1,text,女王の側近で、黒うさぎのレインの双子の兄。物腰が柔らかく温和な性格で、いつも穏やかに微笑んでいるが、職務のためなら時に強引に事を運ぶことも。,"The Queen's aide and elder twin brother of Rain, the Black Rabbit. Gentle and soft-spoken, he always wears a calm smile, but for duty's sake he will sometimes force things through.",Snow
+state_bg2,text,自称・魔法使いの青年。美形だが、いつもふらふらとしており、その言動は誰にも読めない。親衛隊長のジャックは幼なじみ。,"A young man who calls himself a magician. Beautiful, but always drifting about; no one can read what he says or does. Childhood friend of Jack, captain of the Royal Guard.",Minette
+state_bg3,text,城の親衛隊の隊長。真面目で優しく、剣の扱いにも長けているが、女王の前だと緊張して挙動不審になってしまう。チェシャ猫のミネットは幼なじみ。,"Captain of the castle's Royal Guard. Earnest, kind and a skilled swordsman, but around the Queen he gets nervous and awkward. Childhood friend of Minette, the Cheshire Cat.",Jack
+state_bg4,text,城に出入りする商人の青年。楽しいことや面白いことが大好きで、細かいことや難しいことは苦手。帽子屋のカノンとは仲良しで、よく一緒にいる。,"A young merchant who comes and goes at the castle. He loves anything fun or amusing and is bad with details and hard things. Good friends with Kanon the Hatter; they are often together.",Nello
+state_bg5,text,街で帽子屋を営む青年。顔立ちに似合わず性格は捻じ曲がっており、基本的に他人に無関心。手先が器用で、刺繍や裁縫が得意。,"A young man who runs a hat shop in town. His personality is as twisted as his face is fair, and he cares little about others. Clever with his hands, he excels at embroidery and sewing.",Kanon
+caution,title,ご注意,Notice,MG + màn chọn game (8000)
+caution,body,ゲームソフトを権利者の許諾なく、インターネットを通じて配信、配布する行為、また、違法なインターネット配信と知りながらダウンロードする行為は法律で固く禁じられております。みなさまのご理解とご協力をお願いいたします。,"Distributing this game software over the internet without the rights holder's permission, or downloading it while knowing it was distributed illegally, is strictly prohibited by law. Thank you for your understanding and cooperation.",
+001,key_zl,ZLボタン,ZL Button,trang phím (manual/001)
+001,key_l,Lボタン,L Button,
+001,key_minus,ーボタン,− Button,
+001,key_lstick,Lスティック,L Stick,
+001,key_dpad,方向ボタン,D-Pad,
+001,key_zr,ZRボタン,ZR Button,
+001,key_r,Rボタン,R Button,
+001,key_plus,＋ボタン,+ Button,
+001,key_x,Xボタン,X Button,
+001,key_a,Aボタン,A Button,
+001,key_b,Bボタン,B Button,
+001,key_y,Yボタン,Y Button,
+001,key_rstick,Rスティック,R Stick,
+001,key_touch,タッチスクリーン,Touch\nScreen,\n = xuống dòng
+001,do_dpad,項目の選択・カーソル,Select item / move cursor,
+001,do_a,メッセージ送り・項目の設定,Advance text / confirm,
+001,do_b,メッセージウィンドウの消去・キャンセル,Hide text window / cancel,
+001,do_x,メインメニューの表示,Open main menu,
+001,do_y,メッセージスキップ,Skip text,
+001,do_l,クイックセーブ・履歴の冒頭への移動,Quick save / jump to start of backlog,
+001,do_r,クイックロード・履歴末尾への移動,Quick load / jump to end of backlog,
+001,do_plus,メッセージ自動送り,Auto-advance text,
+001,do_minus,スキップの既読/強制切り替え,Toggle skip: read only / all,
+001,do_lstick,CG表示時の視点移動・履歴の表示,Move view (CG) / open backlog,
+001,do_rstick,CG表示時の拡大/縮小,Zoom in / out (CG),
+001,do_touch,メッセージ送り・項目の選択/決定,Advance text / select / confirm,
+001,note1,※CG表示時の操作はAlbum内のみの機能です。,* CG view controls work only in the Album.,
+001,note2,※上記以外の特別な操作は画面の操作指示をご確認ください。,"* For other special controls, follow the on-screen instructions.",
+copyright,text,©2021 IDEA FACTORY/工画堂スタジオ,©2021 IDEA FACTORY/KOGADO STUDIO,title_c / title_c_b / title_c_w
+copyright,sys,©2016 IDEA FACTORY/工画堂スタジオ,©2016 IDEA FACTORY/KOGADO STUDIO,sys/copyright
+FD:opt_label3,row1,音声音量,Voice Volume,FD tab Voice 1
+FD:opt_label4,row1,カルミア,Kalmia,FD tab Voice 2
+FD:opt_label4,row2,ステラ,Stella,
+FD:opt_label4,row3,琉唯,Rui,
+FD:opt_label4,row4,その他,Others,
+FD:opt_label5,row1,スキップ,Skip,FD tab Key (= opt_label4 của MG)
+FD:opt_label5,row2,オート,Auto,
+FD:opt_label5,row3,クイックセーブ,Quick Save,
+FD:opt_label5,row4,クイックロード,Quick Load,
+FD:opt_label5,row5,バックログ,Backlog,
+FD:opt_label5,row6,システムメニュー,System Menu,
+FD:opt_label5,row7,スキップモード,Skip Mode,
+FD:state_bg0,text,女王の側近で、白うさぎ・スノウの双子の弟。黒の世界の事を第一に考え、“黒の世界を良くする”という信念を持っている。冷徹な男と思われがちだが、不器用で意外とロマンチスト。,"The Queen's aide and younger twin brother of Snow, the White Rabbit. He puts the Black World first, believing in ""making the Black World better."" Often taken for a cold man, he is actually awkward and surprisingly romantic.",FD Rain
+FD:state_bg1,text,女王の側近で、黒うさぎ・レインの双子の兄。いつも穏やかに微笑んでいるが、職務のためなら時に強引に事を運ぶ。豊かな知識を持ち、周囲からの人望も厚いが、怒らせると怖い一面も。,"The Queen's aide and elder twin brother of Rain, the Black Rabbit. He always wears a gentle smile, but for duty's sake he will sometimes force things through. Learned and well trusted, yet frightening when angered.",FD Snow
+FD:state_bg2,text,宮廷お抱えの魔法使いで、女王直属親衛隊隊長・ジャックの幼なじみ。悪戯好きでレインやスノウをよく困らせている。以前は公爵夫人・ミスティの家に間借りしていたが、今は城の敷地内の部屋で暮らしている。,"The court magician and childhood friend of Jack, captain of the Queen's Royal Guard. A prankster who often vexes Rain and Snow. He once lodged at the home of Misty, the Duchess, but now lives in a room on the castle grounds.",FD Minette
+FD:state_bg3,text,女王直属親衛隊の隊長で、チェシャ猫・ミネットの幼なじみ。ルナの前では未だに緊張して挙動不審になってしまうが、剣の実力はトランプ兵の中でも1、2を争うほどの実力者。,"Captain of the Queen's Royal Guard and childhood friend of Minette, the Cheshire Cat. Around Luna he still gets nervous and awkward, but with a sword he ranks among the very best of the card soldiers.",FD Jack
+FD:state_bg4,text,元々は商人だったが、現在は側近見習いとしてレインやスノウに鍛えられている。楽しいことや面白いことが大好きで、細かいことや難しいことは苦手。本を読んでいると、よく居眠りをしてしまう。,"Once a merchant, he is now an apprentice aide trained by Rain and Snow. He loves anything fun or amusing and is bad with details and hard things. He often dozes off while reading.",FD Nello
+FD:state_bg5,text,手先が器用で、刺繍や裁縫が得意。街で帽子屋を営んでおり、ネロとラッテはお茶会仲間。ある事情から他人に無関心だったが、困っている人を手助けする優しい一面もある。,"Clever with his hands, he excels at embroidery and sewing. He runs a hat shop in town; Nello and Ratte are his tea party friends. Something once made him indifferent to others, yet he has a kind side that helps those in need.",FD Kanon
+FD:copyright,sys,©2018 IDEA FACTORY/工画堂スタジオ,©2018 IDEA FACTORY/KOGADO STUDIO,FD menu/copyright + sys/copyright
