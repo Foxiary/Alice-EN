@@ -46,6 +46,7 @@ CELL, W, H, STRIDE = 648, 36, 36, 18
 PLANE_CELLS = 256
 INK = 2                       # điểm có độ đậm >= 2 (trên 15) tính là nét vẽ
 DEFAULT_TRACK, DEFAULT_SPACE = -1, 10     # chữ sát hơn: track 1 / dấu cách 11 bị chê "hơi xa" khi thử trong game
+DEFAULT_SQUEEZE = 1.0         # 1 = chữ rộng như gốc. Thu hẹp chữ cái (0.85) không giúp được gì: engine tự xuống dòng theo cột (50 ký tự/dòng), không theo độ rộng chữ
 STRAY_GAP = 8                 # cụm nét cách nét chính >= 8 cột trống là rác
 QUOTES = (0x2018, 0x2019, 0x201C, 0x201D)
 BAR_ADV = 34                  # ― U+2015 dùng làm gạch ngang dài (font không có — U+2014)
@@ -145,16 +146,45 @@ def ink_right(px):
     return max((x + 1 for x in range(W) if cols[x]), default=0)
 
 
-def patch_font(raw, track, space):
-    """-> (new bytes, table0, table20, cleaned glyphs)."""
+def squeeze_px(px, s):
+    """Thu hẹp ô chữ theo chiều ngang với hệ số s < 1 (chiều cao giữ nguyên): mỗi cột mới là trung bình
+    theo diện tích của đoạn 1/s cột cũ, gốc ở cột 0 nên lề trái cũng co theo."""
+    if s >= 0.999:
+        return px
+    inv, out = 1.0 / s, []
+    for row in px:
+        new = []
+        for xd in range(W):
+            a, b = xd * inv, (xd + 1) * inv
+            acc, x = 0.0, int(a)
+            while x < b and x < W:
+                lo, hi = max(a, x), min(b, x + 1)
+                if hi > lo:
+                    acc += row[x] * (hi - lo)
+                x += 1
+            new.append(min(15, int(acc * s + 0.5)))
+        out.append(new)
+    return out
+
+
+LETTERS = tuple(range(0x41, 0x5B)) + tuple(range(0x61, 0x7B))     # A-Z a-z: chỉ các chữ này bị thu hẹp
+
+
+def patch_font(raw, track, space, squeeze=1.0):
+    """-> (new bytes, table0, table20, cleaned glyphs). squeeze < 1: chỉ chữ cái A-Z a-z hẹp lại theo chiều ngang;
+    chữ số, dấu câu, nháy cong và gạch ngang giữ nguyên hình và độ rộng."""
     f = Font(raw)
     cleaned = []
     for cp in range(0x21, 0x7F):
         px = f.pixels(cp)
         new, was = stray_clean(px)
         if was:
-            f.put_pixels(cp, new)
             cleaned.append(chr(cp))
+        squeezed = cp in LETTERS and squeeze < 0.999
+        if was or squeezed:
+            f.put_pixels(cp, squeeze_px(new, squeeze) if squeezed else new)
+    if squeeze < 0.999:
+        space = max(4, int(round(space * squeeze)))      # dấu cách giữa các chữ hẹp theo
     t0, t20 = bytearray(256), bytearray(256)
     for cp in range(0x21, 0x7F):
         t0[cp] = max(1, min(255, ink_right(f.pixels(cp)) + track))
@@ -379,10 +409,11 @@ def cmd_build(a):
     src_first = None
     for name in ('font.fnt', 'font_b.fnt'):
         raw = read(os.path.join(SRC, 'romfs', name))
-        new, t0, t20, cleaned = patch_font(raw, a.track, a.space)
+        new, t0, t20, cleaned = patch_font(raw, a.track, a.space, a.squeeze)
         with open(os.path.join(a.out, 'romfs', name), 'wb') as f:
             f.write(new)
-        say('%-11s bảng độ rộng (track %d, dấu cách %d), xoá điểm rác ở: %s' % (name, a.track, a.space, ' '.join(cleaned) or '-'))
+        say('%-11s bảng độ rộng (track %d, dấu cách %d, hẹp x%.2f), xoá điểm rác ở: %s' % (
+            name, a.track, t0[0x20], a.squeeze, ' '.join(cleaned) or '-'))
         if src_first is None:
             src_first = (raw, new)
     built = 0
@@ -464,7 +495,9 @@ def cmd_check(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--track', type=int, default=DEFAULT_TRACK, help='khoảng hở thêm sau mép phải mỗi chữ (điểm)')
-    ap.add_argument('--space', type=int, default=DEFAULT_SPACE, help='bước của dấu cách')
+    ap.add_argument('--space', type=int, default=DEFAULT_SPACE, help='bước của dấu cách (trước khi nhân với --squeeze)')
+    ap.add_argument('--squeeze', type=float, default=DEFAULT_SQUEEZE,
+                    help='thu hẹp chữ cái A-Z a-z theo chiều ngang, chữ số và dấu câu giữ nguyên (1 = không thu; 0.85 = hẹp 15%%)')
     ap.add_argument('--names', default='names.csv', help='bảng tên (chỉ dùng cho tên mặc định của nữ chính)')
     ap.add_argument('--out', default=OUT)
     ap.add_argument('--preview', action='store_true')

@@ -13,7 +13,12 @@ import sheetdata
 HERE = os.path.dirname(os.path.abspath(__file__))
 _CFG = json.load(open(os.path.join(HERE, 'config.json'), encoding='utf-8'))
 WRAP_W = _CFG.get('wrap_width', 42)
+WRAP_PX = _CFG.get('wrap_px', 0)          # > 0: ngắt dòng theo pixel (bước chữ trong dist/FONT/romfs/font.fnt); 0 hoặc thiếu font: theo wrap_width ký tự
+WRAP_COLS = _CFG.get('wrap_cols', 0)      # > 0: ngắt dòng theo CỘT như engine (chữ ASCII 1 cột, ký tự khác 2 cột), tối đa wrap_cols cột mỗi dòng
+MEASURE = None                            # hàm(chuỗi) -> bề rộng (pixel hoặc cột), đặt trong main()
 MAX_LINES = _CFG.get('max_lines', 3)
+SPLIT_PAGES = _CFG.get('split_pages', True)      # message quá max_lines dòng: tách thành nhiều message liên tiếp
+NAME_TAG = re.compile(r'\[name-[wb]\]')
 # ký tự font game không có -> ký tự thay (config "char_map" ghi đè); ký tự khác thiếu glyph thì bỏ dấu (NFKD), không được thì báo
 CHAR_MAP = {'\u2014': '\u2015', '\u2011': '-', '\u3000': ' ', '\ufe57': '!'}
 CHAR_MAP.update(_CFG.get('char_map', {}))
@@ -32,6 +37,26 @@ def load_glyphs():
         o = f.cell_at(cp)
         return o is not None and any(f.d[o:o + fontfix.CELL])
     return has
+
+
+def load_measure():
+    """Hàm đo bề rộng pixel của một chuỗi theo bảng bước chữ FONT.bat ghi vào dist/FONT/romfs/font.fnt (None nếu chưa có).
+    [name-w]/[name-b] tính như 6 chữ (tên nữ chính do người chơi đặt)."""
+    path = os.path.join(HERE, _CFG.get('out_dir', 'dist'), 'FONT', 'romfs', 'font.fnt')
+    if not os.path.isfile(path):
+        return None
+    t0, t20 = fontfix.read_tables(open(path, 'rb').read())
+    if not any(t0):
+        return None
+
+    def measure(s):
+        return sum(fontfix.advance(t0, t20, ord(c)) for c in NAME_TAG.sub('Mmmmmm', s))
+    return measure
+
+
+def columns(s):
+    """Bề rộng theo cột mà engine dùng để tự xuống dòng: ASCII 1 cột, ký tự khác 2 cột; [name-w]/[name-b] tính 6 cột."""
+    return sum(2 if ord(c) > 0x7f or c == '"' else 1 for c in NAME_TAG.sub('Mmmmmm', s))     # " thành “ ” khi ghi (ký tự ngoài ASCII)
 
 
 def fix_chars(t):
@@ -116,7 +141,7 @@ def process_folder(src, dst, tr, log):
         if f.endswith('.qui') and not sheetdata.is_skipped(f):
             occs, _ = qui.extract_file(sp)
             all_before, _ = qui.extract_file(sp, require_jp=False)
-            edits = []
+            edits, split_starts = [], {}
             for o in occs:
                 stats['occ'] += 1
                 k = sheetdata.key_of(o)
@@ -134,35 +159,56 @@ def process_folder(src, dst, tr, log):
                         jp = o['jp'].replace('\\n', '').strip(' \u3000')
                         if jp[:1] in '「｢' and jp[-1:] in '」｣':
                             t = qui.unquote_speech(t)
-                    if WRAP_W > 0:
-                        t, nlines = rules.wrap(t, WRAP_W)
+                    pages = None
+                    if WRAP_W > 0 or MEASURE:
+                        wrapfn = (lambda x: rules.wrap(x, WRAP_COLS or WRAP_PX, MEASURE)) if MEASURE else (lambda x: rules.wrap(x, WRAP_W))
+                        t0 = t
+                        t, nlines = wrapfn(t)
+                        if nlines > MAX_LINES and SPLIT_PAGES:        # ngắt trang giữa hai câu nếu được, không thì giữa hai dòng
+                            pages = rules.paginate_sentences(t0, wrapfn, MAX_LINES) or rules.paginate(t, MAX_LINES)
                         if nlines > MAX_LINES:
-                            log.append('QUÁ %d DÒNG %s:%d | %s' % (MAX_LINES, f, o['line'], t[:100]))
+                            log.append('%s %s:%d | %s' % ('TÁCH %d TRANG' % len(pages) if pages else 'QUÁ %d DÒNG' % MAX_LINES, f, o['line'], t[:100]))
                     if not tags_ok(o['jp'], t):
                         stats['bad_tag'] += 1
                         log.append('THẺ SAI %s:%d | %s' % (f, o['line'], t[:120]))
                         continue
-                    code = qui.render_message(t)
+                    code = qui.render_message(pages[0] if pages else t)
+                    if pages:                                   # message quá 3 dòng treo engine: trang sau là lệnh message riêng chèn ngay sau
+                        spk_code = next((e[2] for e in edits if o['prefix'] and e[0] == o['prefix'][0][0]), None)   # tên người nói dạng chuỗi đã dịch
+                        ins = qui.page_inserts(o, pages[1:], spk_code)
+                        if ins:
+                            edits += ins
+                            split_starts[o['start']] = len(pages) - 1
+                            stats['split'] = stats.get('split', 0) + 1
+                        else:
+                            code = qui.render_message(t)
+                            log.append('KHÔNG TÁCH ĐƯỢC %s:%d' % (f, o['line']))
                 else:
                     code = '"' + qui.escape_inner(t) + '"'
                 edits.append((o['start'], o['end'], code))
                 stats['translated'] += 1
-            if NAMES:                                    # tên người nói 'ký-hiệu -> "English"; ô sheet cho tên dạng chuỗi được ưu tiên
-                sp_edits, miss = qui.speaker_edits(sp, NAMES, {e[0] for e in edits})
-                edits += sp_edits
+            if edits:
+                open(dp, 'wb').write(qui.apply_edits(sp, edits))
+            else:
+                shutil.copy2(sp, dp)
+            if NAMES:                                    # tên người nói 'ký-hiệu -> "English" (làm sau khi tách trang để trang sau cũng được đổi tên)
+                sp_edits, miss = qui.speaker_edits(dp, NAMES)
+                if sp_edits:
+                    data = qui.apply_edits(dp, sp_edits)              # đọc xong rồi mới ghi đè (open('wb') cắt file trước khi đọc)
+                    open(dp, 'wb').write(data)
                 stats['speakers'] += len(sp_edits)
                 for k2, v in miss.items():
                     stats['spk_missing'][k2] = stats['spk_missing'].get(k2, 0) + v
-            if edits:
-                data = qui.apply_edits(sp, edits)
-                open(dp, 'wb').write(data)
+            if edits or NAMES:
                 after, _ = qui.extract_file(dp, require_jp=False)   # đọc lại file vừa ghi để kiểm tra
                 ka = [a['kind'] for a in after if a['kind'] != 'speaker_label']      # tên người nói đổi từ 'ký-hiệu sang chuỗi nên bỏ qua
-                kb = [o['kind'] for o in all_before if o['kind'] != 'speaker_label']
+                kb = []
+                for o in all_before:
+                    if o['kind'] != 'speaker_label':
+                        kb.append(o['kind'])
+                        kb += [o['kind']] * split_starts.get(o['start'], 0)       # các trang sau của thoại đã tách
                 if ka != kb:
                     raise SystemExit('LỖI build %s: đọc lại được %d lệnh, lẽ ra %d' % (f, len(ka), len(kb)))
-            else:
-                shutil.copy2(sp, dp)
             stats['files'] += 1
         else:
             shutil.copy2(sp, dp)
@@ -179,9 +225,16 @@ def main():
     if not os.path.exists(xlsx):
         sys.exit('Chưa có %s. Chạy MAKE_WORKBOOK.bat trước.' % a.xlsx)
     os.makedirs(os.path.join(HERE, 'logs'), exist_ok=True)
-    global NAMES, GLYPH
+    global NAMES, GLYPH, MEASURE
     NAMES = qui.load_names(os.path.join(HERE, cfg.get('speaker_names', 'names.csv')))
     GLYPH = load_glyphs()
+    if WRAP_COLS > 0:
+        MEASURE = columns
+        print('ngắt dòng: theo cột như engine, tối đa %d cột mỗi dòng (ASCII 1 cột, ký tự khác 2 cột; engine tự xuống dòng khi quá)' % WRAP_COLS, flush=True)
+    else:
+        MEASURE = load_measure() if WRAP_PX > 0 else None
+        print('ngắt dòng: %s' % ('theo pixel, %d px mỗi dòng (bước chữ trong dist/FONT)' % WRAP_PX if MEASURE else
+                                  'theo số ký tự, %d mỗi dòng%s' % (WRAP_W, ' (wrap_px đặt nhưng chưa có dist/FONT/romfs/font.fnt: chạy FONT.bat trước)' if WRAP_PX > 0 else '')), flush=True)
     print('tên người nói: %d dòng trong %s; kiểm glyph: %s' % (len(NAMES), cfg.get('speaker_names', 'names.csv'),
                                                               'có font.fnt' if GLYPH else 'KHÔNG có source/game/romfs/font.fnt (bỏ qua)'), flush=True)
     if GLYPH:

@@ -134,6 +134,14 @@ def extract_file(path, require_jp=True):
     root = parse(text)
     line_starts = [0] + [m.end() for m in re.finditer(r'\n', text)]
     occs, other_jp = [], []
+    parents = {}                                      # id(node) -> tên lệnh cha (atom đầu của danh sách cha)
+    stack = [root]
+    while stack:
+        n = stack.pop()
+        ph = n.kids[0].val if n.kids and n.kids[0].kind == 'atom' else None
+        for k in (n.kids or []):
+            parents[id(k)] = ph
+            stack.append(k)
     for node in walk(root):
         if not node.kids or node.kids[0].kind != 'atom':
             continue
@@ -162,7 +170,14 @@ def extract_file(path, require_jp=True):
                 kind = 'message_speaker' if has_speaker else 'message_nil'
             else:
                 kind = head
-            occs.append(_occ(path, text, kind, speaker, text_, s, e, line_starts, bom, len(occs)))
+            occ = _occ(path, text, kind, speaker, text_, s, e, line_starts, bom, len(occs))
+            ls = text.rfind('\n', 0, node.start) + 1
+            occ['node'] = (node.start, node.end, head, parents.get(id(node)))   # để tách trang khi quá dòng (build.py)
+            occ['prefix'] = [(a.start, a.end, text[a.start:a.end]) for a in args[:len(args) - len(text_items)]]
+            occ['unsup'] = bool(unsup)
+            occ['indent'] = re.match(r'[ \t]*', text[ls:]).group(0)
+            occ['nl'] = '\r\n' if '\r\n' in text else '\n'
+            occs.append(occ)
             if unsup:
                 other_jp.append((path, text.count('\n', 0, node.start) + 1, 'lệnh con lạ trong thoại'))
         else:
@@ -340,6 +355,24 @@ def render_message(text):
             out.append('"%s"' % escape_inner(piece, last))
             last = piece[-1]
     return ''.join(out) if out else '""'
+
+
+SEQ_PARENTS = ('function', 'begin', 'let', 'while')     # thân là chuỗi lệnh: chèn thêm lệnh cùng cấp được; cha khác (if, else...) thì bọc (begin ...)
+
+
+def page_inserts(occ, pages, speaker_code=None):
+    """Thoại quá dòng đã được ghi trang đầu vào chỗ cũ; mỗi trang sau là một lệnh (message NGƯỜI nil "...") chèn ngay sau lệnh gốc
+    (không voice, người nói giữ nguyên). Cha không phải chuỗi lệnh (ví dụ nhánh của if) thì bọc cả hai trong (begin ...).
+    -> list edit (start, end, code) hoặc None nếu không tách được (lệnh có phần lạ, không đúng 2 tham số đầu)."""
+    if occ.get('unsup') or not occ.get('node') or len(occ.get('prefix', ())) != 2:
+        return None
+    s, e, head, parent = occ['node']
+    spk = speaker_code if speaker_code is not None else occ['prefix'][0][2]
+    forms = ['(%s %s nil %s)' % (head, spk, render_message(p)) for p in pages]
+    sep = occ['nl'] + occ['indent']
+    if parent in SEQ_PARENTS:
+        return [(e, e, ''.join(sep + f for f in forms))]
+    return [(s, s, '(begin '), (e, e, ''.join(sep + '\t' + f for f in forms) + ')')]
 
 
 def apply_edits(path, edits):

@@ -49,6 +49,8 @@ KHOẢNG CÁCH CHỮ (FONT.bat) - cách căn chữ giống mod CollarxMalice
     2. FONT.bat -> sinh dist\FONT\romfs\font.fnt, font_b.fnt và dist\FONT\exefs\MG\main (+ FD\main); logs\font_preview.png so chữ gốc (trên) với chữ đã vá (dưới).
     3. Chép dist\FONT\romfs\* và dist\MG (thành romfs\script) vào mod ...8001, dist\FONT\exefs\MG\main vào mod ...8001\exefs\main.
   Chỉnh: python fontfix.py --track 0 (hở nhiều hơn; mặc định -1), --space 12 (dấu cách rộng hơn; mặc định 10). python fontfix.py --check đọc lại dist\FONT.
+  Thu hẹp chữ: --squeeze 0.85 co chữ cái 15% theo chiều ngang nhưng KHÔNG giúp dòng dài hơn (engine tự xuống dòng ở 50 cột, xem mục LƯU Ý),
+    nên mặc định là --squeeze 1 (chữ rộng như gốc, giống bản chưa thu hẹp). Đổi --squeeze không cần BUILD lại.
   Font game không có vài ký tự: build.py tự đổi — thành ― (U+2015), é è à ï thành e e a i, U+2011 thành -, U+3000 thành dấu cách, ﹗ thành !
   (xem logs\char_report.txt). Ký tự nào chưa có cách thay sẽ được báo "CẢNH BÁO" khi build; thêm cách thay vào "char_map" trong config.json.
 
@@ -64,8 +66,16 @@ TÊN NGƯỜI NÓI (names.csv)
   - Chuỗi thử của nhà làm game (abc, ID02, Tester, かきくけこ...) để nguyên. logs\untranslated_speakers_*.txt liệt kê tên còn thiếu.
 
 LƯU Ý
-  - Ngắt dòng tự động: khi BUILD, thoại được ngắt theo từ, tối đa wrap_width (42) ký tự mỗi dòng (config.json).
-    Câu quá max_lines (3) dòng được ghi vào logs\build_report.txt (dòng QUÁ 3 DÒNG) để rút gọn.
+  - Engine tự xuống dòng khi một dòng quá 50 CỘT (chữ ASCII 1 cột, ký tự khác 2 cột, đo bằng quy tắc gốc 18/32 px, KHÔNG theo bảng bước chữ
+    của FONT.bat) - đo từ thử trong game: dòng 50 chữ vẫn vừa, ký tự thứ 51 (dấu cách) bị đẩy xuống dòng sau. Vì vậy config "wrap_cols": 50
+    (ưu tiên hơn wrap_px): BUILD ngắt theo cột, dấu \" tính 2 cột (thành “ ”), [name-w]/[name-b] 6 cột. Backlog không bị giới hạn này.
+  - Ngắt dòng tự động: khi BUILD, thoại được ngắt theo từ, tối đa wrap_px (768) pixel mỗi dòng, đo bằng bước chữ trong
+    dist\FONT\romfs\font.fnt (nên chạy FONT.bat trước BUILD). 768 px = 24 chữ Nhật; dòng Nhật dài nhất trong game là 800 px.
+    Chưa có dist\FONT thì ngắt theo wrap_width (42) ký tự. [name-w]/[name-b] tính như 6 chữ.
+    Engine treo (không bấm tiếp được) khi MỘT message quá 3 dòng, nên câu quá max_lines (3) dòng được TÁCH thành nhiều message liên tiếp
+    ("split_pages": true trong config.json): ngắt giữa hai câu nếu được, không thì giữa hai dòng; trang đầu giữ voice, trang sau voice nil,
+    người nói giữ nguyên. Cha là if/else thì bọc (begin ...). Mỗi lần tách ghi một dòng TÁCH n TRANG vào logs\build_report.txt;
+    QUÁ 3 DÒNG chỉ còn khi tắt split_pages hoặc không tách được.
   - Khoảng cách chữ Latin: sửa bằng FONT.bat (mục KHOẢNG CÁCH CHỮ), không sửa được bằng văn bản.
   - Dòng speaker (chèn trước mỗi dòng thoại) chỉ để xem người nói, không được dịch, không chèn vào game.
   - Dòng "Gỡ lỗi" (message-kw, mes) không dịch tự động (debug_skip).
@@ -78,5 +88,5 @@ LƯU Ý
     [name-w]/[name-b]. Hai dòng của ev0101 đã được thêm vào sheet alice 1 01 (ID ...029a/029b). extra_translations.csv
     (kind,speaker,jp,en,note) dùng cho dòng nào chưa có trong sheet; ô trong sheet được ưu tiên. str-append có thành phần khác (số, biến) vẫn chưa hỗ trợ.
   - Chưa làm: thu nhỏ chữ khi tràn khung (chưa biết khung thoại của engine), màn hình nhập tên.
-    Chữ đã chạy theo bước chữ mới nên dòng ngắn hơn trước; wrap_width 42 chưa chỉnh lại theo độ rộng mới (chưa đo trong game).
+    wrap_px 768 suy ra từ độ rộng các dòng Nhật trong script (khung chắc chắn chứa được), chưa đo bề rộng khung thật trong game.
   - Khoá API không được dán vào chat hay gửi cho ai.

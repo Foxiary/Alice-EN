@@ -94,10 +94,11 @@ def apply_rules(t, cfg=None, no_period=False):
     return body + tail
 
 
-def wrap(text, width=42):
+def wrap(text, width=42, measure=None):
     """Ngắt dòng theo TỪ (engine tự ngắt theo ký tự nên hay cắt giữa từ).
     Chỉ xử lý các đoạn cách nhau bằng \\n có sẵn; giữ nguyên \\n có sẵn và ký hiệu \\n cuối câu.
-    Không tách [name-w]/[name-b]. -> (text mới, số dòng)"""
+    Không tách [name-w]/[name-b]. -> (text mới, số dòng)
+    measure=None: width là số ký tự mỗi dòng. measure=hàm(chuỗi) -> bề rộng pixel: width là số pixel mỗi dòng."""
     tail = ''
     m = TAIL.search(text)
     if m and m.group(1):
@@ -109,7 +110,7 @@ def wrap(text, width=42):
         lines, cur = [], ''
         for w in words:
             cand = w if not cur else cur + ' ' + w
-            if len(cand) <= width or not cur:
+            if (measure(cand) if measure else len(cand)) <= width or not cur:
                 cur = cand
             else:
                 lines.append(cur)
@@ -119,6 +120,103 @@ def wrap(text, width=42):
         total += len(lines)
         out_segs.append('\\n'.join(lines))
     return '\\n'.join(out_segs) + tail, total
+
+
+SENT_BREAK = re.compile(r'[.!?…]+["”’)\]]*\s+(?=[A-Z0-9"“‘(\[])')
+ABBR = ('Mr.', 'Mrs.', 'Ms.', 'Dr.', 'St.')
+
+
+def split_sentences(body):
+    """Cắt chữ thành các câu: sau . ! ? ... (có thể kèm " ) đóng) rồi tới chữ hoa / số / dấu mở. Không cắt sau Mr. Mrs. Ms. Dr. St."""
+    out, pos = [], 0
+    for m in SENT_BREAK.finditer(body):
+        e = m.start() + len(m.group().rstrip())
+        if body[:e].endswith(ABBR):
+            continue
+        out.append(body[pos:e])
+        pos = m.end()
+    out.append(body[pos:])
+    return out
+
+
+def paginate_sentences(text, wrapfn, max_lines=3):
+    """Chữ CHƯA ngắt dòng -> các trang ngắt giữa hai câu, mỗi trang sau khi ngắt dòng (wrapfn(chữ) -> (chữ, số dòng)) tối đa max_lines dòng.
+    Ít trang nhất, rồi chia đều số dòng. None nếu có một câu một mình đã quá max_lines (khi đó dùng paginate theo dòng)."""
+    m = TAIL.search(text)
+    tail = m.group(1) if m else ''
+    sents = split_sentences(text[:len(text) - len(tail)])
+    n = len(sents)
+    if n < 2:
+        return None
+    INF = float('inf')
+    f = [INF] * (n + 1)
+    back = [0] * (n + 1)
+    f[0] = 0.0
+    pages = {}
+    for i in range(n):
+        if f[i] == INF:
+            continue
+        for j in range(i + 1, n + 1):
+            w, cnt = wrapfn(' '.join(sents[i:j]))
+            if cnt > max_lines:
+                break                                           # thêm câu chỉ làm dài thêm
+            c = f[i] + 1000 + cnt * cnt
+            if c < f[j]:
+                f[j], back[j] = c, i
+                pages[(i, j)] = w
+    if f[n] == INF:
+        return None
+    out, j = [], n
+    while j > 0:
+        i = back[j]
+        out.append(pages[(i, j)])
+        j = i
+    out.reverse()
+    out[-1] += tail
+    return out
+
+
+SENT_END = re.compile(r'[.!?…]["”’)\]]*\s*$')
+
+
+def paginate(text, max_lines=3):
+    """Thoại đã ngắt dòng (wrap) mà hơn max_lines dòng -> các trang, mỗi trang tối đa max_lines dòng (engine treo khi một message quá 3 dòng).
+    Số trang tối thiểu; chọn chỗ ngắt sau dòng kết thúc câu (. ! ? ...) và chia đều số dòng. \\n cuối câu đi theo trang cuối."""
+    m = TAIL.search(text)
+    tail = m.group(1) if m else ''
+    lines = text[:len(text) - len(tail)].split('\\n')
+    n = len(lines)
+    if n <= max_lines:
+        return [text]
+    p = -(-n // max_lines)
+    ideal = n / p
+    INF = float('inf')
+    # f[j][i]: chi phí tối thiểu để chia i dòng đầu thành j trang (quy hoạch động; số cách chia nổ tổ hợp nếu liệt kê)
+    f = [[INF] * (n + 1) for _ in range(p + 1)]
+    back = [[0] * (n + 1) for _ in range(p + 1)]
+    f[0][0] = 0.0
+    for j in range(1, p + 1):
+        for i in range(j, n + 1):
+            for sz in range(1, max_lines + 1):
+                prev = i - sz
+                if prev < j - 1 or f[j - 1][prev] == INF:
+                    continue
+                c = f[j - 1][prev] + (sz - ideal) ** 2
+                if prev > 0 and not SENT_END.search(lines[prev - 1]):
+                    c += 10                                   # chỗ ngắt không nằm cuối câu
+                if c < f[j][i]:
+                    f[j][i], back[j][i] = c, sz
+    sizes, i = [], n
+    for j in range(p, 0, -1):
+        sizes.append(back[j][i])
+        i -= back[j][i]
+    best = (f[p][n], sizes[::-1])
+    pages, pos = [], 0
+    for sz in best[1]:
+        pages.append('\\n'.join(lines[pos:pos + sz]))
+        pos += sz
+    pages[-1] += tail
+    return pages
 
 
 ECHO = re.compile(r'^\s*(?:\[\d+\]\s*)?(?:\(speaker:[^)]*\)\s*\|\s*)?')
