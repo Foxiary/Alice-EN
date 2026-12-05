@@ -71,10 +71,13 @@ GIAO DIỆN (UI.bat = ui_tex.py rồi exe_ui.py)
     Tóm tắt chương viết liền một đoạn trong ô en, tool tự ngắt (mỗi dòng <= 560 px / 36 ký tự, <= 6 dòng).
     Không dịch: アリス, 女王 (game so sánh chuỗi).
     python exe_ui.py --prog FD chỉ dựng một chương trình; python exe_ui.py --check kiểm tra lại dist\UI\*\exefs\main.
-  - namekbd.py (exe_ui.py tự gọi): màn nhập tên đổi sang bàn phím A–Z. Hàng 1 A..O, hàng 2 P..Z - ' . , hàng 3 1..0 ! ?, ô trống ở
-    các chỗ còn lại. Chọn một chữ thì ô gợi ý hiện chữ hoa + chữ thường của nó (chọn một trong hai). Tên tối đa 5 ký tự (giới hạn của game).
-    Chuỗi A–Z ghi vào vùng các chuỗi gợi ý kana cũ (chỉ bảng phím trỏ tới), sửa addend RELA của bảng. Ba nút: Delete nằm giữa Reset và
-    OK (khoảng cách hai bên bằng nhau), ô vàng khi chọn nới theo chữ (lệnh mov w8,#72 của từng nút).
+  - namekbd.py (exe_ui.py tự gọi): màn nhập tên thành bàn phím gõ thẳng như Code:Realize: 4 hàng A–M / N–Z / a–m / n–z
+    (13 phím mỗi hàng, cột cách 48 px trải đúng bề rộng lưới kana cũ). Bấm A là chữ vào tên ngay (không còn ô ứng viên),
+    B xoá chữ cuối, đủ 5 ký tự (giới hạn của game) thì con trỏ tự sang OK. Ba lệnh code sửa (tìm bằng chuỗi lệnh gốc, MG
+    và FD cùng dạng): dựng lưới bỏ cột >= 13 thay cho cột 5/11, x ô = cột*48 + 90 thay cho cột*36 + 90, bấm phím nhảy
+    thẳng vào đoạn chọn ứng viên số 0. Chuỗi chữ ghi vào vùng các chuỗi ứng viên kana cũ (chỉ bảng phím trỏ tới), sửa
+    addend RELA của bảng. Ba nút: Delete nằm giữa Reset và OK (khoảng cách hai bên bằng nhau), ô vàng khi chọn nới
+    theo chữ (lệnh mov w8,#72 của từng nút).
   exe_ui.py đọc dist\FONT\exefs\<MG|FD>\main nên dist\UI\<MG|FD>\exefs\main ĐÃ GỒM bản vá khoảng cách chữ: dùng file này thay cho exe của FONT.
   Cài: dist\UI\MG\romfs\* -> contents\0100a460141b8001\romfs\ ; dist\UI\MG\exefs\main -> contents\0100a460141b8001\exefs\main ;
        dist\UI\FD\romfs\* -> contents\0100a460141b8002\romfs\ ; dist\UI\FD\exefs\main -> contents\0100a460141b8002\exefs\main

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Màn nhập tên (Name Entry) của 白と黒のアリス: bàn phím A–Z và 3 nút Reset / Delete / OK.
+"""Màn nhập tên (Name Entry) của 白と黒のアリス: bàn phím A–Z a–z gõ thẳng và 3 nút Reset / Delete / OK.
 
 Gọi từ exe_ui.py (sau khi chuỗi đã dịch được ghi vào .rodata), cho cả MG (AliceNX) và FD (AliceFDNX).
 
@@ -10,12 +10,20 @@ chuỗi = đổi addend. Game xếp phím theo thứ tự vào lưới 17 cột,
 phím = 4 hàng 15/15/15/10. Chọn phím -> ô ứng viên hiện các ký tự của chuỗi ứng viên (UTF-8) -> chọn 1
 ký tự -> về lưới. Tên tối đa 5 ký tự.
 
-Bố cục mới (phím chữ: ứng viên = chữ hoa + chữ thường):
-  A B C D E   F G H I J   K L M N O
-  P Q R S T   U V W X Y   Z - ' .
-  1 2 3 4 5   6 7 8 9 0   ! ?
+Bố cục mới, giống Code:Realize (chữ hoa và chữ thường nằm sẵn trên lưới, bấm là vào tên):
+  A B C D E F G H I J K L M
+  N O P Q R S T U V W X Y Z
+  a b c d e f g h i j k l m
+  n o p q r s t u v w x y z
+Ba lệnh sửa trong code (tìm bằng chuỗi lệnh gốc, cùng dạng ở MG và FD):
+  GRID  hàm dựng lưới: bỏ cột 5 và 11 -> bỏ cột >= 13 (13 phím mỗi hàng, 52 chữ = 4 hàng, 3 dòng bảng
+        còn lại là ô trống)
+  CELL  khởi tạo màn: x ô = cột*36 + 90 -> cột*48 + 90 (13 cột trải đúng bề rộng 17 cột kana cũ, 90..666)
+  KEY   bấm A trên phím: thay vì mở ô ứng viên, nhảy thẳng vào đoạn "chọn ứng viên" với ứng viên số 0
+        (chuỗi ứng viên của phím = chính chữ đó): chữ vào tên, lưới dựng lại, con trỏ ở nguyên phím.
+        Đủ 5 chữ thì con trỏ tự sang OK (như bản gốc). B vẫn xoá chữ cuối.
 Chuỗi mới ghi vào chỗ các chuỗi ứng viên kana cũ (chỉ bảng này trỏ tới, kiểm bằng RELA + ADRP/ADD/ADR).
-Nhãn chữ hẹp (I, - ' . ! ?) có 1 dấu cách đầu cho cân giữa ô (nhãn chỉ để vẽ, không vào tên).
+Nhãn chữ hẹp (i, l, j...) có 1 dấu cách đầu cho cân giữa ô (nhãn chỉ để vẽ, không vào tên).
 
 Ba nút hàng dưới là ô lưới 153/154/155, chữ canh trái tại x 129 / 341 / 538 (y 625), ô vàng (con trỏ)
 vẽ tại x-2, y-3, rộng 72 cố định (hằng số trong code). Sửa: x của nút giữa để khoảng trống chữ
@@ -28,8 +36,9 @@ import fontfix as F
 R_RELATIVE = 0x403
 KANA0 = 'あぁアァ亜'.encode('utf-8')      # đầu chuỗi ứng viên của phím あ (dòng 0)
 KEYS = 55
-ROWS = ('ABCDEFGHIJKLMNO', "PQRSTUVWXYZ-'.", '1234567890!?', '')
-ROW_LEN = (15, 15, 15, 10)
+ROWS = ('ABCDEFGHIJKLM', 'NOPQRSTUVWXYZ', 'abcdefghijklm', 'nopqrstuvwxyz')
+COLS = 13                 # phím mỗi hàng (lưới gốc 15: 3 nhóm 5)
+PITCH, ORIGIN_X = 48, 90  # khoảng cách cột (gốc 36) và x cột đầu
 SPACE_BELOW = 16          # nhãn rộng dưới 16 điểm thì thêm 1 dấu cách đầu (dấu cách = 10 điểm)
 BUTTON_Y = 625
 BUTTON_CELLS = (153, 154, 155)    # Reset (và Back khi đang chọn ứng viên) / Delete / OK
@@ -41,13 +50,12 @@ TEXT_BOX = 128            # hộp chữ của nút (init: 128x48)
 
 
 def layout():
-    """-> 55 x (chữ, ứng viên) hoặc None (ô trống)."""
+    """-> 55 x (chữ, ứng viên) hoặc None (ô trống). Ứng viên = chính chữ đó (KEY chèn ứng viên số 0)."""
     out = []
-    for row, n in zip(ROWS, ROW_LEN):
-        for c in row:
-            out.append((c, c + c.lower() if c.isalpha() else c))
-        out.extend([None] * (n - len(row)))
-    assert len(out) == KEYS
+    for row in ROWS:
+        assert len(row) == COLS
+        out.extend((c, c) for c in row)
+    out.extend([None] * (KEYS - len(out)))
     return out
 
 
@@ -297,6 +305,136 @@ def plan_buttons(t, labels):
     return out, adv
 
 
+# ---------------------------------------------------------------- gõ thẳng (code)
+
+BCOND = (0xff000010, 0x54000000)      # b.<cond> bất kỳ
+NOP = 0xd503201f
+GRID = [0x331c0d6b,                   # bfi  w11, w11, #4, #4      (hàng*17)
+        0x4b0b02cb,                   # sub  w11, w22, w11         (cột)
+        0x12001d6b,                   # and  w11, w11, #0xff
+        0x7100157f,                   # cmp  w11, #5
+        0x7a4b1964,                   # ccmp w11, #11, #4, ne
+        BCOND]                        # b.eq <bỏ ô>
+GRID_NEW = {3: 0x7100357f,            # cmp  w11, #13
+            4: NOP}                   # b.eq -> b.hs (cột >= 13 thì bỏ ô)
+CELL = [0x331c0d08,                   # bfi  w8, w8, #4, #4
+        0x4b0802c8,                   # sub  w8, w22, w8           (cột)
+        0x910006d6,                   # add  x22, x22, #1
+        0x12001d08,                   # and  w8, w8, #0xff
+        0x1b187d08,                   # mul  w8, w8, w24           (cột*36)
+        0x11046129,                   # add  w9, w9, #280
+        0xb9053a69,                   # str  w9, [x19, #1336]      (y ô)
+        0xf10266df,                   # cmp  x22, #153
+        0x11016908]                   # add  w8, w8, #90           (x ô)
+CELL_NEW = {3: 0x0b080508,            # add  w8, w8, w8, lsl #1    (cột*3)
+            4: 0x531c6d08}            # lsl  w8, w8, #4            (cột*48)
+KEY = [0x1000008b,                    # adr  x11, #16              (bảng nhảy theo loại ô)
+       0x3868694c,                    # ldrb w12, [x10, x8]
+       0x8b0c096b,                    # add  x11, x11, x12, lsl #2
+       0xd61f0160,                    # br   x11
+       0x93407d28,                    # sxtw x8, w9                <- loại 0 (phím) bắt đầu ở đây
+       0x5280a809,                    # mov  w9, #1344
+       0x9b094d08,                    # madd x8, x8, x9, x19       (ô)
+       0xb9883109,                    # ldrsw x9, [x8, #2096]      (id phím)
+       0xf94006ca,                    # ldr  x10, [x22, #8]        (con trỏ)
+       0x3100053f,                    # cmn  w9, #1
+       0xa9007eca,                    # stp  x10, xzr, [x22]       (lưu con trỏ, con trỏ về 0,0)
+       0x29037ec9,                    # stp  w9, wzr, [x22, #24]   (chế độ = id, trang 0)
+       BCOND]                         # b.eq ...
+CAND = [0xb9401ec9,                   # ldr  w9, [x22, #28]        (trang)
+        0x0b0a0129,                   # add  w9, w9, w10           (+ hàng)
+        (0x9f00001f, 0x9000000a),     # adrp x10, ...              <- KEY nhảy vào đây, w9 = w8 = 0
+        (0xffc003ff, 0xf940014a),     # ldr  x10, [x10, #GOT bảng phím]
+        0x0b091129,                   # add  w9, w9, w9, lsl #4
+        0x0b080121,                   # add  w1, w9, w8            (số thứ tự ứng viên)
+        0x8b0b1548,                   # add  x8, x10, x11, lsl #5  (dòng bảng của phím x11)
+        0xf9400d00]                   # ldr  x0, [x8, #24]         (chuỗi ứng viên)
+
+
+def _ins(text):
+    n = len(text) // 4
+    return struct.unpack_from('<%dI' % n, text)
+
+
+def find_seq(ins, pats, start=0, end=None):
+    """-> địa chỉ các chỗ khớp chuỗi lệnh (int = đúng từng bit, (mask, value) = khớp theo mask)."""
+    end = len(ins) - len(pats) if end is None else min(end, len(ins) - len(pats))
+    hits = []
+    for i in range(start, end + 1):
+        for k, p in enumerate(pats):
+            m, v = p if isinstance(p, tuple) else (0xffffffff, p)
+            if ins[i + k] & m != v:
+                break
+        else:
+            hits.append(i * 4)
+    return hits
+
+
+def _one(hits, what):
+    if len(hits) != 1:
+        raise ValueError('%s: %d chỗ khớp, cần 1' % (what, len(hits)))
+    return hits[0]
+
+
+def b_cond(pc, target, cond):
+    return 0x54000000 | ((((target - pc) >> 2) & 0x7ffff) << 5) | cond
+
+
+def b_cond_target(pc, w):
+    off = (w >> 5) & 0x7ffff
+    if off & 0x40000:
+        off -= 0x80000
+    return pc + off * 4
+
+
+def b_imm(pc, target):
+    return 0x14000000 | (((target - pc) >> 2) & 0x3ffffff)
+
+
+def direct_plan(im):
+    """Tìm 3 chỗ trong code gốc -> {địa chỉ: lệnh mới}."""
+    text = im.text()
+    ins = _ins(text)
+    out = {}
+    g = _one(find_seq(ins, GRID), 'lưới phím (bỏ cột 5/11)')
+    for k, w in GRID_NEW.items():
+        out[g + 4 * k] = w
+    out[g + 20] = (ins[g // 4 + 5] & ~0xf) | 0x2              # b.eq -> b.hs, cùng đích
+    c = _one(find_seq(ins, CELL), 'vị trí ô (cột*36 + 90)')
+    for k, w in CELL_NEW.items():
+        out[c + 4 * k] = w
+    k0 = _one(find_seq(ins, KEY), 'bấm phím (mở ô ứng viên)')
+    a = k0 + 16
+    # bảng nhảy (adrp + add ngay trước adr): loại 0 phải tới đúng a
+    adrp, add = ins[k0 // 4 - 2], ins[k0 // 4 - 1]
+    if adrp & 0x9f000000 != 0x90000000 or add & 0xff800000 != 0x91000000:
+        raise ValueError('bấm phím: không thấy adrp/add của bảng nhảy')
+    imm = ((adrp >> 29) & 3) | (((adrp >> 5) & 0x7ffff) << 2)
+    if imm & (1 << 20):
+        imm -= 1 << 21
+    jt = ((k0 - 8) & ~0xfff) + (imm << 12) + ((add >> 10) & 0xfff)
+    if im.img[jt] != 0:
+        raise ValueError('bấm phím: bảng nhảy loại 0 không trỏ tới 0x%x' % a)
+    cand = _one(find_seq(ins, CAND, a // 4, a // 4 + 64), 'chọn ứng viên')
+    old_eq = b_cond_target(a + 32, ins[a // 4 + 8])
+    new = [0x93407d28,                # sxtw  x8, w9
+           0x5280a809,                # mov   w9, #1344
+           0x9b094d08,                # madd  x8, x8, x9, x19
+           0xb988310b,                # ldrsw x11, [x8, #2096]   (id phím -> x11, như chế độ ứng viên)
+           0xf94006ca,                # ldr   x10, [x22, #8]
+           0x3100057f,                # cmn   w11, #1
+           None,                      # b.eq  <đích cũ>
+           0xf90002ca,                # str   x10, [x22]         (lưu con trỏ: dựng lưới xong trả về đây)
+           0x2a1f03e9,                # mov   w9, wzr            (trang + hàng = 0)
+           0x2a1f03e8,                # mov   w8, wzr            (cột = 0 -> ứng viên số 0)
+           None]                      # b     <chọn ứng viên + 8>
+    new[6] = b_cond(a + 24, old_eq, 0)
+    new[10] = b_imm(a + 40, cand + 8)
+    for k, w in enumerate(new):
+        out[a + 4 * k] = w
+    return out, dict(grid=g, cell=c, key=a, cand=cand)
+
+
 # ---------------------------------------------------------------- áp
 
 def apply(nso, t, reserved=()):
@@ -364,6 +502,11 @@ def apply(nso, t, reserved=()):
         im.write(pc + 12, struct.pack('<I', mov_w(10, dx)))
         report.append('namekbd: nút %s x %d -> %d, ô vàng %d..%d (rộng %d)' % (
             '/'.join(g), x0, x, x + dx, x + dx + w, w))
+    patch, at = direct_plan(im)
+    for a, w in sorted(patch.items()):
+        im.write(a, struct.pack('<I', w))
+    report.append('namekbd: gõ thẳng: lưới 0x%x (13 cột), ô 0x%x (cột*%d + %d), phím 0x%x -> chọn ứng viên 0x%x' % (
+        at['grid'], at['cell'], PITCH, ORIGIN_X, at['key'], at['cand']))
     report.append('namekbd: phím ' + ' '.join(
         (k[0].decode().strip() if k else '_') for k in keys))
     return report
@@ -410,4 +553,22 @@ def verify(nso, t):
             find_cursor(text, cell, w, dx)
         except ValueError as ex:
             bad.append(str(ex))
+    ins = _ins(text)
+    grid = [GRID_NEW.get(k, p) for k, p in enumerate(GRID)]
+    grid[5] = (0xff00001f, 0x54000002)                       # b.hs
+    cell = [CELL_NEW.get(k, p) for k, p in enumerate(CELL)]
+    key = KEY[:4] + [0x93407d28, 0x5280a809, 0x9b094d08, 0xb988310b, 0xf94006ca, 0x3100057f,
+                     (0xff00001f, 0x54000000), 0xf90002ca, 0x2a1f03e9, 0x2a1f03e8, (0xfc000000, 0x14000000)]
+    for what, pats in (('lưới 13 cột', grid), ('vị trí ô cột*48', cell), ('bấm phím gõ thẳng', key)):
+        hits = find_seq(ins, pats)
+        if len(hits) != 1:
+            bad.append('code %s: %d chỗ khớp, cần 1' % (what, len(hits)))
+        elif what == 'bấm phím gõ thẳng':
+            a = hits[0] + 16
+            off = ins[a // 4 + 10] & 0x3ffffff
+            if off & 0x2000000:
+                off -= 0x4000000
+            tgt = a + 40 + off * 4
+            if find_seq(ins, CAND, (tgt - 8) // 4, (tgt - 8) // 4) != [tgt - 8]:
+                bad.append('code bấm phím: lệnh b không nhảy tới đoạn chọn ứng viên')
     return bad

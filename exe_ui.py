@@ -4,7 +4,7 @@
 Chuỗi trong exe là UTF-8 nằm trong .rodata, code trỏ tới ĐẦU chuỗi (không trỏ vào giữa), nên ghi
 đè tại chỗ: chữ Anh + NUL đệm cho đủ số byte của chữ Nhật. Không dời chuỗi nào, không sửa code.
 Mỗi dòng exe_ui.csv (MG) / exe_ui_fd.csv (FD): addr (địa chỉ trong ảnh nạp, hex), kind, jp, en.
-\\n trong ô = xuống dòng. Sau chuỗi, namekbd.py đổi bàn phím màn nhập tên sang A–Z và canh 3 nút.
+\\n trong ô = xuống dòng. Sau chuỗi, namekbd.py đổi màn nhập tên sang bàn phím A–Z a–z gõ thẳng và canh 3 nút.
 
   kind      giới hạn độ rộng (đo bằng bảng bước chữ trong dist/FONT/romfs/font.fnt)
   synopsis  tóm tắt chương: tự ngắt dòng theo từ, mỗi dòng <= SYN_PX điểm và <= SYN_COLS ký tự,
@@ -193,7 +193,7 @@ def cmd_build(a):
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, 'wb') as f:
             f.write(nso.write())
-        say('Đã ghi %s (%d chuỗi + bàn phím A–Z). Báo cáo: %s' % (out, len(items), rep))
+        say('Đã ghi %s (%d chuỗi + bàn phím A–Z a–z). Báo cáo: %s' % (out, len(items), rep))
     return rc or cmd_check(a)
 
 
